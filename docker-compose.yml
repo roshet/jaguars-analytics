@@ -1,0 +1,24 @@
+# Local development database.
+#   docker compose up -d
+# Port 5434 so it never collides with the hockey project's Postgres (5433)
+# or one on the host default.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jax-postgres
+    environment:
+      POSTGRES_USER: jax
+      POSTGRES_PASSWORD: jax
+      POSTGRES_DB: jax
+    ports:
+      - "5434:5432"
+    volumes:
+      - jax-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jax -d jax"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  jax-pgdata:
