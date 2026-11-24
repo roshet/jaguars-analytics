@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
+import nflreadpy as nfl
 import typer
 from rich.console import Console
+from rich.table import Table
 
 from jax import __version__
-from jax.config import TEAM, get_settings
+from jax.config import FIRST_CHARTED_SEASON, TEAM, get_settings
+from jax.db.load import replace_season, season_counts
+from jax.db.session import make_engine
+from jax.ingest.normalize import build_games, build_plays
+from jax.ingest.sources import DATASETS, Fetched, fetch, read
 
 app = typer.Typer(
     name="jax",
@@ -37,3 +45,68 @@ def db_upgrade() -> None:
 
     upgrade()
     console.print("[green]Database is up to date.[/green]")
+
+
+ingest_app = typer.Typer(help="Archive nflverse data and load it into the database.")
+app.add_typer(ingest_app, name="ingest")
+
+SeasonsOpt = Annotated[
+    str, typer.Option("--seasons", help="A season or range, e.g. 2025 or 2022-2026.")
+]
+
+
+def parse_seasons(text: str) -> list[int]:
+    """``"2022-2026"`` -> ``[2022, ..., 2026]``; ``"2025"`` -> ``[2025]``."""
+    lo, _, hi = text.partition("-")
+    first, last = int(lo), int(hi or lo)
+    if last < first:
+        raise typer.BadParameter(f"{text}: range runs backwards")
+    if first < FIRST_CHARTED_SEASON:
+        raise typer.BadParameter(f"{text}: FTN charting starts in {FIRST_CHARTED_SEASON}")
+    return list(range(first, last + 1))
+
+
+def _default_seasons() -> str:
+    return f"{FIRST_CHARTED_SEASON}-{nfl.get_current_season()}"
+
+
+@ingest_app.command("fetch")
+def ingest_fetch(
+    seasons: SeasonsOpt = "",
+    refresh: Annotated[bool, typer.Option(help="Re-download finished seasons too.")] = False,
+) -> None:
+    """Download each dataset per season into data/cache (the current season always)."""
+    settings = get_settings()
+    cache_dir = settings.resolve(settings.cache_dir)
+    current = nfl.get_current_season()
+    table = Table("dataset", *[str(s) for s in parse_seasons(seasons or _default_seasons())])
+    for dataset in DATASETS.values():
+        cells = []
+        for season in parse_seasons(seasons or _default_seasons()):
+            outcome, rows = fetch(dataset, season, cache_dir, refresh=refresh or season == current)
+            cells.append("-" if outcome is Fetched.UNAVAILABLE else f"{rows:,} {outcome.value}")
+        table.add_row(dataset.name, *cells)
+    console.print(table)
+
+
+@ingest_app.command("load")
+def ingest_load(seasons: SeasonsOpt = "") -> None:
+    """Normalize the archived seasons and replace them in the database."""
+    settings = get_settings()
+    cache_dir = settings.resolve(settings.cache_dir)
+    engine = make_engine()
+    for season in parse_seasons(seasons or _default_seasons()):
+        schedules, pbp = read(cache_dir, "schedules", season), read(cache_dir, "pbp", season)
+        if schedules is None or pbp is None:
+            console.print(f"[red]{season}: not archived; run `jax ingest fetch` first.[/red]")
+            raise typer.Exit(code=1)
+        games = build_games(schedules)
+        plays = build_plays(
+            pbp, read(cache_dir, "ftn", season), read(cache_dir, "participation", season)
+        )
+        replace_season(engine, season, games, plays)
+        console.print(f"{season}: {games.height} games, {plays.height:,} plays")
+    table = Table("season", "games", "plays", "FTN charted", "participation")
+    for row in season_counts(engine):
+        table.add_row(*[f"{v:,}" if i else str(v) for i, v in enumerate(row)])
+    console.print(table)
