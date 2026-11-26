@@ -80,6 +80,8 @@ class Play(Base):
     half_seconds_remaining: Mapped[int | None] = mapped_column(Integer)
     game_seconds_remaining: Mapped[int | None] = mapped_column(Integer)
     score_differential: Mapped[int | None] = mapped_column(Integer)
+    total_home_score: Mapped[int | None] = mapped_column(Integer)
+    total_away_score: Mapped[int | None] = mapped_column(Integer)
     posteam_timeouts_remaining: Mapped[int | None] = mapped_column(Integer)
     defteam_timeouts_remaining: Mapped[int | None] = mapped_column(Integer)
     play_type: Mapped[str | None] = mapped_column(String(16))

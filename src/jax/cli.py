@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from dataclasses import asdict
 from typing import Annotated
 
 import nflreadpy as nfl
@@ -110,3 +112,30 @@ def ingest_load(seasons: SeasonsOpt = "") -> None:
     for row in season_counts(engine):
         table.add_row(*[f"{v:,}" if i else str(v) for i, v in enumerate(row)])
     console.print(table)
+
+
+@app.command()
+def audit() -> None:
+    """Reconcile the loaded data (M2). Exits 1 if any error-level check fails."""
+    from jax.audit.checks import Status, run_all
+
+    settings = get_settings()
+    results = run_all(make_engine())
+    colour = {Status.OK: "green", Status.WARN: "yellow", Status.FAIL: "red"}
+    table = Table("check", "status", "finding")
+    for r in results:
+        table.add_row(r.name, f"[{colour[r.status]}]{r.status.value}[/]", r.summary)
+    console.print(table)
+
+    out = settings.resolve(settings.audit_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps([{**asdict(r), "status": r.status.value} for r in results], indent=2),
+        encoding="utf-8",
+    )
+    failed = [r.name for r in results if r.status is Status.FAIL]
+    if failed:
+        console.print(f"[red]Audit failed: {', '.join(failed)}[/red]")
+        raise typer.Exit(code=1)
+    warnings = sum(r.status is Status.WARN for r in results)
+    console.print(f"[green]Audit passed[/green] ({warnings} known limits)")

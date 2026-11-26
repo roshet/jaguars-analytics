@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     cache_dir: Path = Path("data/cache")
     #: Where ``jax export static`` writes the site's JSON.
     export_dir: Path = Path("web/public/data")
+    #: The latest audit's findings; the methodology page reports them.
+    audit_path: Path = Path("data/audit/latest.json")
 
     def resolve(self, path: Path) -> Path:
         return path if path.is_absolute() else PROJECT_ROOT / path

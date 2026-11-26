@@ -48,6 +48,8 @@ _PBP_INTS = [
     "half_seconds_remaining",
     "game_seconds_remaining",
     "score_differential",
+    "total_home_score",
+    "total_away_score",
     "posteam_timeouts_remaining",
     "defteam_timeouts_remaining",
     "yards_gained",

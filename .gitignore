@@ -16,6 +16,7 @@ venv/
 data/cache/
 data/exports/
 data/logs/
+data/audit/
 web/public/data/
 web/public/data.*/
 *.sqlite
