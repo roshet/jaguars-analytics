@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     export_dir: Path = Path("web/public/data")
     #: The latest audit's findings; the methodology page reports them.
     audit_path: Path = Path("data/audit/latest.json")
+    #: Model summaries (validation, team table) written by ``jax model build``.
+    models_dir: Path = Path("data/models")
 
     def resolve(self, path: Path) -> Path:
         return path if path.is_absolute() else PROJECT_ROOT / path

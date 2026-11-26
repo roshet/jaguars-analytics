@@ -139,3 +139,66 @@ def audit() -> None:
         raise typer.Exit(code=1)
     warnings = sum(r.status is Status.WARN for r in results)
     console.print(f"[green]Audit passed[/green] ({warnings} known limits)")
+
+
+model_app = typer.Typer(help="The pre-snap predictability model (M3).")
+app.add_typer(model_app, name="model")
+
+
+@model_app.command("build")
+def model_build(
+    team: Annotated[str, typer.Option(help="Whose tells to print.")] = TEAM,
+) -> None:
+    """Fit the league model and team layer, save predictions, print validation and tells."""
+    from jax.analytics import features, predictability, store
+
+    settings = get_settings()
+    engine = make_engine()
+    snaps = features.load_snaps(engine)
+    console.print(f"{len(snaps):,} snaps, seasons {snaps['season'].min()}-{snaps['season'].max()}")
+    run = predictability.build(snaps)
+    store.save(engine, run, settings.resolve(settings.models_dir))
+
+    report = predictability.validation(run)
+    table = Table("model", "log-loss", "Brier", "accuracy", title="Out-of-season validation")
+    for m in report["models"]:  # type: ignore[attr-defined]
+        o = m["overall"]
+        table.add_row(
+            m["name"], f"{o['log_loss']:.4f}", f"{o['brier']:.4f}", f"{o['accuracy']:.1%}"
+        )
+    console.print(table)
+    console.print(f"team-layer prior weight k = {run.k:g} (about {run.k / 0.24:.0f} snaps of film)")
+
+    teams = predictability.team_table(run)
+    mine = teams[teams["team"] == team]
+    table = Table(
+        "season", "readable by league habits", "readable with film", "film gain", title=team
+    )
+    for r in mine.itertuples():
+        table.add_row(
+            str(r.season), f"#{r.rank_league} of 32", f"#{r.rank_film} of 32", f"{r.film_gain:+.4f}"
+        )
+    console.print(table)
+
+    found = predictability.tells(run, team, run.current_season)
+    table = Table(
+        "down",
+        "look",
+        "snaps",
+        "pass rate",
+        "estimate (80%)",
+        "league expects",
+        title=f"{team} {run.current_season}: strongest tendencies (neutral snaps)",
+    )
+    for r in found.head(12).itertuples():
+        mark = " *" if r.departs else ""
+        table.add_row(
+            r.down_group,
+            r.look,
+            str(r.snaps),
+            f"{r.observed:.0%}",
+            f"{r.estimate:.0%} ({r.low:.0%}-{r.high:.0%})",
+            f"{r.expected:.0%}{mark}",
+        )
+    console.print(table)
+    console.print("* the league expectation is outside the 80% interval")

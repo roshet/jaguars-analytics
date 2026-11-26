@@ -122,3 +122,18 @@ class Play(Base):
     defense_man_zone: Mapped[str | None] = mapped_column(String(8))  # MAN, ZONE
     defense_coverage: Mapped[str | None] = mapped_column(String(12))
     was_pressure: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class PlayPrediction(Base):
+    """The predictability model's out-of-sample P(dropback) for one snap (M3)."""
+
+    __tablename__ = "play_predictions"
+
+    game_id: Mapped[str] = mapped_column(
+        ForeignKey("games.game_id", ondelete="CASCADE"), primary_key=True
+    )
+    play_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    p_baseline: Mapped[float] = mapped_column(Float)
+    p_situation: Mapped[float] = mapped_column(Float)
+    p_league: Mapped[float] = mapped_column(Float)
+    p_team: Mapped[float] = mapped_column(Float)

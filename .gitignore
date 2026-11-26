@@ -17,6 +17,7 @@ data/cache/
 data/exports/
 data/logs/
 data/audit/
+data/models/
 web/public/data/
 web/public/data.*/
 *.sqlite
