@@ -20,6 +20,11 @@
   --notice: #fff6db;
   --notice-ink: #5b4300;
   --highlight: #d7a22a;
+  --chart-team: #006a7e;
+  --chart-league: #a8a69e;
+  --div-pass: #7cc4cc;
+  --div-run: #e8bd6a;
+  --div-mid: #f0efec;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +45,11 @@
     --notice: #2e2610;
     --notice-ink: #f1d58a;
     --highlight: #e2b54a;
+    --chart-team: #2aa3b3;
+    --chart-league: #6b6964;
+    --div-pass: #1d6b75;
+    --div-run: #7d5a17;
+    --div-mid: #383835;
   }
 }
 
@@ -60,6 +70,11 @@
   --notice: #2e2610;
   --notice-ink: #f1d58a;
   --highlight: #e2b54a;
+  --chart-team: #2aa3b3;
+  --chart-league: #6b6964;
+  --div-pass: #1d6b75;
+  --div-run: #7d5a17;
+  --div-mid: #383835;
 }
 
 html,
@@ -72,6 +87,12 @@ body {
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/* Chart marks: --chart-team / --chart-league were validated with the dataviz validator as a
+   lightness-separated pair (CVD dE >= 14.6, normal >= 17.5, both modes). The league grey is a
+   reference, so it always ships dashed and direct-labelled. Heatmap tints (--div-*) are a
+   diverging pair: teal = more pass than the league, gold = more run, grey midpoint; ink text
+   on them clears 5.3:1 in both modes. */
 
 /* Chart fills from tokens (CSS beats Recharts' presentation attributes). */
 .bar-team .recharts-rectangle {
@@ -130,6 +151,11 @@ table.data .r {
     --notice: #fff6db;
     --notice-ink: #5b4300;
     --highlight: #d7a22a;
+    --chart-team: #006a7e;
+    --chart-league: #a8a69e;
+    --div-pass: #7cc4cc;
+    --div-run: #e8bd6a;
+    --div-mid: #f0efec;
   }
   html,
   body {
@@ -185,10 +211,19 @@ table.data .r {
     width: 75%;
   }
   @bottom-right {
-    content: var(--print-freshness, "") " · " var(--print-team) " · page " counter(page) " of " counter(pages);
+    content: var(--print-freshness, "") " Â· " var(--print-team) " Â· page " counter(page) " of " counter(pages);
     font: 6pt system-ui, "Segoe UI", sans-serif;
     color: #5f5d58;
     vertical-align: top;
     padding-top: 6pt;
   }
+}
+
+/* Heatmap cell: tinted toward a pole by how far the team departs from the league (set inline). */
+.heat {
+  background: color-mix(in oklab, var(--div-mid), var(--heat-pole) var(--heat-amt));
+}
+.heat.thin {
+  background: var(--surface);
+  color: var(--muted);
 }

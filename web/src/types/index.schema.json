@@ -1,0 +1,38 @@
+{
+  "properties": {
+    "team": {
+      "title": "Team",
+      "type": "string"
+    },
+    "current_season": {
+      "title": "Current Season",
+      "type": "integer"
+    },
+    "seasons": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Seasons",
+      "type": "array"
+    },
+    "built_at": {
+      "format": "date-time",
+      "title": "Built At",
+      "type": "string"
+    },
+    "data_through": {
+      "format": "date",
+      "title": "Data Through",
+      "type": "string"
+    }
+  },
+  "required": [
+    "team",
+    "current_season",
+    "seasons",
+    "built_at",
+    "data_through"
+  ],
+  "title": "DataIndex",
+  "type": "object"
+}

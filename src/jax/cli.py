@@ -191,7 +191,7 @@ def model_build(
         title=f"{team} {run.current_season}: strongest tendencies (neutral snaps)",
     )
     for r in found.head(12).itertuples():
-        mark = " *" if r.departs else ""
+        mark = {"tell": "  TELL", "watch": "  watch", "none": ""}[r.status]
         table.add_row(
             r.down_group,
             r.look,
@@ -201,4 +201,43 @@ def model_build(
             f"{r.expected:.0%}{mark}",
         )
     console.print(table)
-    console.print("* the league expectation is outside the 80% interval")
+    console.print(
+        "TELL survives the chance test across every bucket; watch is outside the 80% interval only"
+    )
+
+
+export_app = typer.Typer(help="Export page data for the static site (M4+).")
+app.add_typer(export_app, name="export")
+
+
+@export_app.command("static")
+def export_static_cmd(
+    team: Annotated[str, typer.Option(help="Whose pages to build.")] = TEAM,
+) -> None:
+    """Write web/public/data from the last saved model run (no refit)."""
+    from datetime import UTC, datetime
+
+    from jax.analytics import store
+    from jax.export import export_static
+
+    settings = get_settings()
+    try:
+        run = store.load(make_engine(), settings.resolve(settings.models_dir))
+    except LookupError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    out = settings.resolve(settings.export_dir)
+    index = export_static(run, team, out, datetime.now(UTC))
+    console.print(
+        f"Exported {team} {index.current_season} (data through {index.data_through}) to {out}"
+    )
+
+
+@export_app.command("schema")
+def export_schema() -> None:
+    """Write the pages' JSON schemas for the web app (then: cd web && npm run gen:types)."""
+    from jax.config import PROJECT_ROOT
+    from jax.export import write_schemas
+
+    for path in write_schemas(PROJECT_ROOT / "web" / "src" / "types"):
+        console.print(f"wrote {path}")

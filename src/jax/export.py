@@ -1,0 +1,95 @@
+"""The static export: every page's data as files the web app reads directly.
+
+The deployed site is plain files, no server and no database. The new set is
+written beside the old one and swapped in only once complete, so a failure
+mid-way leaves the previous export untouched.
+
+Layout, under ``out``:
+
+- ``index.json``: team, current season, the seasons with pages, when built, data through;
+- ``<season>/self-scout.json``.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import time
+from datetime import date, datetime
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from jax.analytics.predictability import ModelRun
+from jax.reports import self_scout
+
+#: Windows refuses to rename a folder another process holds for a moment: retry ~5 s.
+RETRIES, RETRY_DELAY = 25, 0.2
+
+
+class DataIndex(BaseModel):
+    team: str
+    current_season: int
+    seasons: list[int]
+    built_at: datetime
+    data_through: date
+
+
+def _write(path: Path, model: BaseModel) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(model.model_dump_json(), encoding="utf-8")
+
+
+def _rename(src: Path, dst: Path) -> None:
+    for attempt in range(RETRIES):
+        try:
+            src.replace(dst)
+            return
+        except PermissionError:
+            if attempt == RETRIES - 1:
+                raise
+            time.sleep(RETRY_DELAY)
+
+
+def export_static(run: ModelRun, team: str, out: Path, built_at: datetime) -> DataIndex:
+    """Write the site's data to ``out``, replacing what was there in one step."""
+    staging = out.with_name(out.name + ".new")
+    shutil.rmtree(staging, ignore_errors=True)
+    # Only the current season gets pages for now; earlier seasons appear in its history.
+    season = run.current_season
+    report = self_scout.build(run, team, season, built_at)
+    _write(staging / str(season) / "self-scout.json", report)
+    index = DataIndex(
+        team=team,
+        current_season=season,
+        seasons=[season],
+        built_at=built_at,
+        data_through=report.data_through,
+    )
+    _write(staging / "index.json", index)
+
+    old = out.with_name(out.name + ".old")
+    shutil.rmtree(old, ignore_errors=True)
+    if out.exists():
+        _rename(out, old)
+    _rename(staging, out)
+    shutil.rmtree(old, ignore_errors=True)
+    return index
+
+
+def schemas() -> dict[str, dict[str, object]]:
+    """The JSON schemas the web app's TypeScript types are generated from."""
+    return {
+        "index": DataIndex.model_json_schema(),
+        "self-scout": self_scout.SelfScoutReport.model_json_schema(),
+    }
+
+
+def write_schemas(types_dir: Path) -> list[Path]:
+    types_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, schema in schemas().items():
+        path = types_dir / f"{name}.schema.json"
+        path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8")
+        written.append(path)
+    return written

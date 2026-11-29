@@ -129,7 +129,7 @@ def test_tells_find_the_habit_and_shrink_it() -> None:
     tells = pr.tells(_run_with_habit(), "JAX", 2025, min_snaps=10)
     top = tells.iloc[0]
     assert (top["down_group"], top["look"]) == ("1st & 10", "Under center, 1 back, motion")
-    assert top["observed"] == 1.0 and top["departs"] and top["lean"] == "pass"
+    assert top["observed"] == 1.0 and top["status"] == "tell" and top["lean"] == "pass"
     assert top["expected"] < top["low"] < top["estimate"] < 1.0  # shrunk, not 100%
 
 
@@ -142,3 +142,36 @@ def test_tells_drop_thin_buckets() -> None:
 def test_score(y: list[int], p: list[float]) -> None:
     s = pr.score(pd.Series(y), pd.Series(p))
     assert s.accuracy == 1.0 and s.n == 4 and 0 < s.log_loss < 0.5
+
+
+def test_poisson_binomial_matches_binomial_when_odds_are_equal() -> None:
+    from scipy.stats import binom
+
+    pmf = pr.poisson_binomial_pmf(np.full(20, 0.3))
+    assert np.allclose(pmf, binom.pmf(np.arange(21), 20, 0.3))
+    assert np.isclose(pmf.sum(), 1.0)
+
+
+def test_chance_is_two_sided_and_small_for_extremes() -> None:
+    p = np.full(25, 0.6)
+    assert pr.chance(p, 15) == 1.0  # exactly what the league expects
+    assert pr.chance(p, 25) < 0.001 and pr.chance(p, 4) < 0.001
+    assert np.isclose(pr.chance(p, 22), 2 * pr.poisson_binomial_pmf(p)[22:].sum())
+
+
+def test_holm_adjustment() -> None:
+    raw = pd.Series([0.01, 0.04, 0.03, 0.5], index=list("abcd"))
+    adj = pr.holm(raw)
+    # Sorted 0.01, 0.03, 0.04, 0.5 times 4, 3, 2, 1, kept monotone.
+    assert adj.round(4).to_dict() == {"a": 0.04, "b": 0.09, "c": 0.09, "d": 0.5}
+
+
+def test_a_strong_habit_is_a_tell_and_noise_is_not() -> None:
+    habit = pr.tells(_run_with_habit(), "JAX", 2025, min_snaps=10)
+    assert habit.iloc[0]["status"] == "tell" and habit.iloc[0]["p_adjusted"] < pr.TELL_ALPHA
+    # The same offense with calls drawn at exactly the league's odds: nothing survives.
+    run = _run_with_habit()
+    rng = np.random.default_rng(1)
+    calm = run.snaps.assign(y=(rng.random(len(run.snaps)) < 0.3).astype(int))
+    noise = pr.tells(pr.ModelRun(calm, run.k, {}, 2025), "JAX", 2025, min_snaps=10)
+    assert (noise["status"] != "tell").all()

@@ -230,6 +230,60 @@ def team_table(run: ModelRun) -> pd.DataFrame:
     return table.sort_values(["season", "rank_film"]).reset_index(drop=True)
 
 
+def prior_snaps(expected: pd.Series, k: float) -> pd.Series:
+    """The team layer's prior weight ``k`` expressed in snaps.
+
+    ``k`` is in information units (each snap adds p(1-p)), so the same prior in snaps
+    is k / (e(1-e)): every place that shrinks a rate toward the league shrinks alike.
+    """
+    e = expected.clip(0.05, 0.95)
+    return k / (e * (1 - e))
+
+
+def shrunk_rate(passes: pd.Series, snaps: pd.Series, expected: pd.Series, k: float) -> pd.Series:
+    """A pass rate pulled toward the league's expectation by ``prior_snaps``."""
+    prior = prior_snaps(expected, k)
+    return (passes + prior * expected) / (snaps + prior)
+
+
+#: A tell must survive this family-wise error rate across every bucket tested.
+TELL_ALPHA = 0.05
+
+
+def poisson_binomial_pmf(p: np.ndarray) -> np.ndarray:
+    """P(exactly j passes) for j = 0..n when snap i is a pass with probability ``p[i]``.
+
+    Exact, by dynamic programming: the league model gives every snap its own odds,
+    so the count is Poisson-binomial, not binomial.
+    """
+    pmf = np.zeros(len(p) + 1)
+    pmf[0] = 1.0
+    for i, q in enumerate(p, start=1):
+        pmf[1 : i + 1] = pmf[1 : i + 1] * (1 - q) + pmf[:i] * q
+        pmf[0] *= 1 - q
+    return pmf
+
+
+def chance(p: np.ndarray, passes: int) -> float:
+    """Two-sided probability that snaps called at the league's odds stray this far.
+
+    The one-sided tail in the direction of the departure, doubled, because we look
+    for departures either way.
+    """
+    pmf = poisson_binomial_pmf(np.asarray(p, dtype="float64"))
+    upper, lower = pmf[passes:].sum(), pmf[: passes + 1].sum()
+    tail = upper if passes >= p.sum() else lower
+    return float(min(1.0, 2 * tail))
+
+
+def holm(pvalues: pd.Series) -> pd.Series:
+    """Holm-Bonferroni adjusted p-values: testing m buckets must not buy m chances to be fooled."""
+    m = len(pvalues)
+    order = pvalues.sort_values().index
+    adjusted = (pvalues[order] * np.arange(m, 0, -1)).cummax().clip(upper=1.0)
+    return adjusted.reindex(pvalues.index)
+
+
 def tells(
     run: ModelRun, team: str, season: int, *, min_snaps: int = 15, credible: float = 0.8
 ) -> pd.DataFrame:
@@ -237,9 +291,16 @@ def tells(
 
     Each bucket's pass rate is a Beta posterior centred on what the league model
     expected for those exact snaps, weighted like the team layer's prior: a
-    bucket seen 15 times does not get to claim 100%. ``departs`` says the credible
-    interval excludes the league expectation: a defense playing the league
-    odds would be wrong here.
+    bucket seen 15 times does not get to claim 100%.
+
+    Each bucket is also tested: ``p_chance`` is how often an offense calling
+    plays at exactly the league's odds would stray this far, and ``p_adjusted``
+    corrects it for the number of buckets tested (Holm). ``status`` is
+
+    - ``"tell"``: the departure survives that correction (``TELL_ALPHA``);
+    - ``"watch"``: the league's odds sit outside the 80% interval, but with this
+      many buckets tested it could still be chance;
+    - ``"none"``: in line with what the league would expect.
     """
     g = run.snaps[
         (run.snaps["posteam"] == team)
@@ -247,14 +308,14 @@ def tells(
         & run.snaps["neutral"]
         & run.snaps["look"].notna()
     ]
-    grouped = g.groupby(["down_group", "look"]).agg(
-        snaps=("y", "size"), passes=("y", "sum"), expected=("p_league", "mean")
+    buckets = g.groupby(["down_group", "look"])
+    grouped = buckets.agg(snaps=("y", "size"), passes=("y", "sum"), expected=("p_league", "mean"))
+    grouped["p_chance"] = buckets.apply(
+        lambda b: chance(b["p_league"].to_numpy(), int(b["y"].sum())), include_groups=False
     )
     grouped = grouped[grouped["snaps"] >= min_snaps].reset_index()
-    # The team layer's k is in information units (each snap adds p(1-p)); the same
-    # prior expressed in snaps is k / (e(1-e)), so both layers shrink alike.
-    e = grouped["expected"].clip(0.05, 0.95)
-    grouped["prior_snaps"] = run.k / (e * (1 - e))
+    grouped["p_adjusted"] = holm(grouped["p_chance"]) if len(grouped) else grouped["p_chance"]
+    grouped["prior_snaps"] = prior_snaps(grouped["expected"], run.k)
     a = grouped["passes"] + grouped["prior_snaps"] * grouped["expected"]
     b = grouped["snaps"] - grouped["passes"] + grouped["prior_snaps"] * (1 - grouped["expected"])
     tail = (1 - credible) / 2
@@ -265,11 +326,17 @@ def tells(
     grouped["departs"] = (grouped["low"] > grouped["expected"]) | (
         grouped["high"] < grouped["expected"]
     )
+    grouped["status"] = np.select(
+        [grouped["departs"] & (grouped["p_adjusted"] < TELL_ALPHA), grouped["departs"]],
+        ["tell", "watch"],
+        "none",
+    )
     grouped["lean"] = np.where(grouped["estimate"] >= 0.5, "pass", "run")
     grouped["certainty"] = np.maximum(grouped["estimate"], 1 - grouped["estimate"])
     # A tell is where the offense departs from what a defense would assume, not where it is
     # merely predictable: everyone knows 3rd & long is a pass.
     grouped["gap"] = grouped["estimate"] - grouped["expected"]
+    grouped["rank"] = grouped["status"].map({"tell": 0, "watch": 1, "none": 2})
     grouped["abs_gap"] = grouped["gap"].abs()
-    ordered = grouped.sort_values(["departs", "abs_gap", "snaps"], ascending=False)
-    return ordered.drop(columns="abs_gap").reset_index(drop=True)
+    ordered = grouped.sort_values(["rank", "abs_gap", "snaps"], ascending=[True, False, False])
+    return ordered.drop(columns=["rank", "abs_gap"]).reset_index(drop=True)

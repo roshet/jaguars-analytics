@@ -1,0 +1,346 @@
+{
+  "$defs": {
+    "Cell": {
+      "properties": {
+        "down_group": {
+          "title": "Down Group",
+          "type": "string"
+        },
+        "look": {
+          "title": "Look",
+          "type": "string"
+        },
+        "snaps": {
+          "title": "Snaps",
+          "type": "integer"
+        },
+        "observed": {
+          "title": "Observed",
+          "type": "number"
+        },
+        "expected": {
+          "title": "Expected",
+          "type": "number"
+        },
+        "estimate": {
+          "description": "Shrunk like a tell's estimate; the heatmap tints by this",
+          "title": "Estimate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "down_group",
+        "look",
+        "snaps",
+        "observed",
+        "expected",
+        "estimate"
+      ],
+      "title": "Cell",
+      "type": "object"
+    },
+    "GameRow": {
+      "properties": {
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        },
+        "gameday": {
+          "format": "date",
+          "title": "Gameday",
+          "type": "string"
+        },
+        "opponent": {
+          "title": "Opponent",
+          "type": "string"
+        },
+        "home": {
+          "title": "Home",
+          "type": "boolean"
+        },
+        "snaps": {
+          "title": "Snaps",
+          "type": "integer"
+        },
+        "pass_rate": {
+          "title": "Pass Rate",
+          "type": "number"
+        },
+        "expected": {
+          "title": "Expected",
+          "type": "number"
+        },
+        "accuracy_league": {
+          "title": "Accuracy League",
+          "type": "number"
+        }
+      },
+      "required": [
+        "week",
+        "gameday",
+        "opponent",
+        "home",
+        "snaps",
+        "pass_rate",
+        "expected",
+        "accuracy_league"
+      ],
+      "title": "GameRow",
+      "type": "object"
+    },
+    "Readability": {
+      "properties": {
+        "season": {
+          "title": "Season",
+          "type": "integer"
+        },
+        "snaps": {
+          "title": "Snaps",
+          "type": "integer"
+        },
+        "pass_rate": {
+          "title": "Pass Rate",
+          "type": "number"
+        },
+        "rank_league": {
+          "description": "1 = most readable of 32 by league-wide habits",
+          "title": "Rank League",
+          "type": "integer"
+        },
+        "rank_film": {
+          "description": "1 = most readable of 32 once its own earlier games are known",
+          "title": "Rank Film",
+          "type": "integer"
+        },
+        "accuracy_league": {
+          "title": "Accuracy League",
+          "type": "number"
+        },
+        "film_gain": {
+          "description": "Log-loss the offense's own film saves over league habits",
+          "title": "Film Gain",
+          "type": "number"
+        }
+      },
+      "required": [
+        "season",
+        "snaps",
+        "pass_rate",
+        "rank_league",
+        "rank_film",
+        "accuracy_league",
+        "film_gain"
+      ],
+      "title": "Readability",
+      "type": "object"
+    },
+    "Tell": {
+      "properties": {
+        "down_group": {
+          "title": "Down Group",
+          "type": "string"
+        },
+        "look": {
+          "title": "Look",
+          "type": "string"
+        },
+        "snaps": {
+          "title": "Snaps",
+          "type": "integer"
+        },
+        "passes": {
+          "title": "Passes",
+          "type": "integer"
+        },
+        "observed": {
+          "title": "Observed",
+          "type": "number"
+        },
+        "estimate": {
+          "description": "Pass rate shrunk toward the league expectation",
+          "title": "Estimate",
+          "type": "number"
+        },
+        "low": {
+          "title": "Low",
+          "type": "number"
+        },
+        "high": {
+          "title": "High",
+          "type": "number"
+        },
+        "expected": {
+          "description": "What the league model expected on these exact snaps",
+          "title": "Expected",
+          "type": "number"
+        },
+        "departs": {
+          "description": "The league expectation is outside the 80% interval",
+          "title": "Departs",
+          "type": "boolean"
+        },
+        "p_chance": {
+          "description": "How often league-odds calls would stray this far",
+          "title": "P Chance",
+          "type": "number"
+        },
+        "p_adjusted": {
+          "description": "p_chance corrected for every bucket tested (Holm)",
+          "title": "P Adjusted",
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "tell",
+            "watch",
+            "none"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "lean": {
+          "title": "Lean",
+          "type": "string"
+        },
+        "sentence": {
+          "title": "Sentence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "down_group",
+        "look",
+        "snaps",
+        "passes",
+        "observed",
+        "estimate",
+        "low",
+        "high",
+        "expected",
+        "departs",
+        "p_chance",
+        "p_adjusted",
+        "status",
+        "lean",
+        "sentence"
+      ],
+      "title": "Tell",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "team": {
+      "title": "Team",
+      "type": "string"
+    },
+    "season": {
+      "title": "Season",
+      "type": "integer"
+    },
+    "built_at": {
+      "format": "date-time",
+      "title": "Built At",
+      "type": "string"
+    },
+    "data_through": {
+      "format": "date",
+      "title": "Data Through",
+      "type": "string"
+    },
+    "games": {
+      "title": "Games",
+      "type": "integer"
+    },
+    "snaps": {
+      "title": "Snaps",
+      "type": "integer"
+    },
+    "neutral_snaps": {
+      "title": "Neutral Snaps",
+      "type": "integer"
+    },
+    "buckets_tested": {
+      "description": "Buckets with enough snaps to test; the tells' correction is for this many",
+      "title": "Buckets Tested",
+      "type": "integer"
+    },
+    "teams_in_league": {
+      "title": "Teams In League",
+      "type": "integer"
+    },
+    "league_median_accuracy": {
+      "description": "Median across teams this season, so one team's accuracy has a yardstick",
+      "title": "League Median Accuracy",
+      "type": "number"
+    },
+    "readability": {
+      "items": {
+        "$ref": "#/$defs/Readability"
+      },
+      "title": "Readability",
+      "type": "array"
+    },
+    "tells": {
+      "items": {
+        "$ref": "#/$defs/Tell"
+      },
+      "title": "Tells",
+      "type": "array"
+    },
+    "looks": {
+      "description": "Heatmap columns, most-used first",
+      "items": {
+        "type": "string"
+      },
+      "title": "Looks",
+      "type": "array"
+    },
+    "down_groups": {
+      "description": "Heatmap rows, in down order",
+      "items": {
+        "type": "string"
+      },
+      "title": "Down Groups",
+      "type": "array"
+    },
+    "heatmap": {
+      "items": {
+        "$ref": "#/$defs/Cell"
+      },
+      "title": "Heatmap",
+      "type": "array"
+    },
+    "by_game": {
+      "items": {
+        "$ref": "#/$defs/GameRow"
+      },
+      "title": "By Game",
+      "type": "array"
+    },
+    "k": {
+      "title": "K",
+      "type": "number"
+    }
+  },
+  "required": [
+    "team",
+    "season",
+    "built_at",
+    "data_through",
+    "games",
+    "snaps",
+    "neutral_snaps",
+    "buckets_tested",
+    "teams_in_league",
+    "league_median_accuracy",
+    "readability",
+    "tells",
+    "looks",
+    "down_groups",
+    "heatmap",
+    "by_game",
+    "k"
+  ],
+  "title": "SelfScoutReport",
+  "type": "object"
+}

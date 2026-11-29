@@ -11,5 +11,5 @@ export default defineConfig({
     // Windows refuse the swap.
     watch: { ignored: ["**/public/data/**", "**/public/data.*/**"] },
   },
-  test: { environment: "jsdom" },
+  test: { environment: "jsdom", setupFiles: ["src/test-setup.ts"] },
 });

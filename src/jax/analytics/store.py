@@ -25,3 +25,24 @@ def save(engine: Engine, run: ModelRun, models_dir: Path) -> None:
         json.dumps(validation(run), indent=2), encoding="utf-8"
     )
     team_table(run).to_json(models_dir / "team_predictability.json", orient="records", indent=2)
+
+
+def load(engine: Engine, models_dir: Path) -> ModelRun:
+    """The last saved run, without refitting: snaps joined to their stored predictions."""
+    import pandas as pd
+
+    from jax.analytics.features import load_snaps
+
+    snaps = load_snaps(engine)
+    preds = pd.read_sql(f"SELECT {', '.join(_COLUMNS)} FROM play_predictions", engine)
+    if preds.empty:
+        raise LookupError("no saved predictions: run `jax model build` first")
+    merged = snaps.merge(preds, on=["game_id", "play_id"], how="inner", validate="one_to_one")
+    if len(merged) != len(snaps):
+        raise LookupError(
+            f"{len(snaps) - len(merged):,} snaps have no prediction: the data changed since "
+            "the model was built; run `jax model build` again"
+        )
+    meta = json.loads((models_dir / "validation.json").read_text(encoding="utf-8"))
+    k_scores = {float(k): v for k, v in meta["k_scores"].items()}
+    return ModelRun(merged, float(meta["k"]), k_scores, int(merged["season"].max()))

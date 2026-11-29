@@ -24,9 +24,18 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - Team layer: logit offset from the same team's *earlier* games that season per (down group, look) bucket, with
   k in p(1-p) units (k=5 is about 21 snaps), tuned on finished seasons. Tests guard both no-leakage properties.
 - Tells: neutral snaps (wp 5-95%, not the last 2 min of a half), Beta posterior centred on the league expectation,
-  ranked by departure from league, not raw certainty.
+  ranked by departure from league, not raw certainty. Each bucket gets an exact Poisson-binomial chance test
+  (two-sided) and Holm correction across all buckets tested: **tell** = adjusted p < 0.05; **watch** = only the
+  80% interval excludes the league. Without the correction, ~48% of no-habit seasons showed a false "tell".
 - 2026 result: league model 76.5% accuracy vs 71.0% for nflverse xpass. JAX 2026 is 28th of 32 in readability by
-  league habits. Top tells: 1st & 10 shotgun, 1 back, no motion is 88% pass (league 60%); under center + motion is 31%.
+  league habits. Tell: 1st & 10 shotgun, 1 back, no motion is 88% pass (league 60%; adjusted p 0.03). Watch: under center + motion
+  is 31% (league 45%; adjusted p 0.59).
+
+## Site (M4)
+- Chart colours were validated with the dataviz validator: team `#006a7e` / dark `#2aa3b3`; the league grey is a
+  reference, always dashed and direct-labelled. Heatmap tints by the *shrunk* estimate (same `shrunk_rate` as tells).
+- Generated: `web/src/types/*.ts` from Pydantic (commit them). `web/public/data` is generated (ignored).
+- Write generated text files as UTF-8 explicitly: Python stdout here is cp1252 (it once corrupted index.css).
 
 ## Commands
 - `docker compose up -d`: Postgres on **5434** (hockey uses 5433).
@@ -37,6 +46,7 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - `.venv/Scripts/jax model build`: league model + team layer, saves `play_predictions`, writes
   `data/models/validation.json` and `team_predictability.json`, prints JAX tells (~1 min)
 - `.venv/Scripts/python -m pytest`, `.venv/Scripts/ruff check .`, `.venv/Scripts/mypy`
+- `.venv/Scripts/jax export static` (from the saved model run, no refit) and `jax export schema` → `cd web && npm run gen:types`
 - `cd web && npm test && npm run build && npm run dev` (dev server on 5174)
 
 ## Milestones
@@ -44,7 +54,7 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - [x] M1 ingest (pbp, participation, FTN, schedules) + DB
 - [x] M2 audit
 - [x] M3 predictability model + validation
-- [ ] M4 self-scout view
+- [x] M4 self-scout view
 - [ ] M5 opponent tendencies + weekly report
 - [ ] M6 game-management audit
 - [ ] M7 methodology page
