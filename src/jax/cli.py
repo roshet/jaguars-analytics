@@ -221,15 +221,19 @@ def export_static_cmd(
     from jax.export import export_static
 
     settings = get_settings()
+    engine = make_engine()
     try:
-        run = store.load(make_engine(), settings.resolve(settings.models_dir))
+        run = store.load(engine, settings.resolve(settings.models_dir))
     except LookupError as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1) from exc
     out = settings.resolve(settings.export_dir)
-    index = export_static(run, team, out, datetime.now(UTC))
+    index = export_static(run, team, out, datetime.now(UTC), engine)
+    nxt = index.next_opponent
     console.print(
-        f"Exported {team} {index.current_season} (data through {index.data_through}) to {out}"
+        f"Exported {team} {index.current_season} (data through {index.data_through}): self-scout "
+        f"and {len(index.opponents)} opponent pages"
+        + (f"; next: week {nxt.week} {'vs' if nxt.jax_home else 'at'} {nxt.team}" if nxt else "")
     )
 
 

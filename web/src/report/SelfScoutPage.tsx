@@ -44,23 +44,6 @@ export function SelfScoutPage({ report, freshness }: { report: SelfScoutReport; 
         <TellRows tells={report.tells} tested={report.buckets_tested} />
       </Section>
 
-      <Section title="Pass rate by down and look"
-               note={`The Jaguars' ${report.looks.length} most-used looks. Tint shows how far the Jaguars depart from what the league model expected for the same snaps.`}>
-        <Heatmap report={report} />
-      </Section>
-
-      <div className="page-break" />
-      <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-        <Section title="Readability by season"
-                 note={`Rank of ${n} by how costly the model's misses are (log-loss): a miss when the model was sure counts far more than a coin flip. Higher on the chart = easier for a defense to read.`}>
-          <ReadabilityChart rows={report.readability} teams={n} />
-        </Section>
-        <Section title="Game by game"
-                 note="Neutral-snap pass rate against what the league would call in the same spots.">
-          <GameChart games={report.by_game} />
-        </Section>
-      </div>
-
       <Section title="How to read this">
         <ul className="list-disc space-y-1 pl-5 text-xs" style={{ color: "var(--ink-2)" }}>
           <li>Each snap's league expectation comes from a model trained only on <em>other</em> seasons, using what a defense
@@ -75,6 +58,25 @@ export function SelfScoutPage({ report, freshness }: { report: SelfScoutReport; 
             is forced rather than chosen.</li>
         </ul>
       </Section>
+
+      <Section title="Pass rate by down and look"
+               note={`The Jaguars' ${report.looks.length} most-used looks. Tint shows how far the Jaguars depart from what the league model expected for the same snaps.`}>
+        <Heatmap report={report} />
+      </Section>
+
+      {/* No forced break: the heatmap moves to page 2 on its own (sections never split), and the charts
+          follow it there. A forced break here left page 1 half empty and spilled onto a third page. */}
+      <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+        <Section title="Readability by season"
+                 note={`Rank of ${n} by how costly the model's misses are (log-loss): a miss when the model was sure counts far more than a coin flip. Higher on the chart = easier for a defense to read.`}>
+          <ReadabilityChart rows={report.readability} teams={n} />
+        </Section>
+        <Section title="Game by game"
+                 note="Neutral-snap pass rate against what the league would call in the same spots.">
+          <GameChart games={report.by_game} />
+        </Section>
+      </div>
+
 
       <footer className="mt-6 border-t pt-2 text-[10px]" style={{ borderColor: "var(--hairline)", color: "var(--muted)" }}>
         Independent student project, not affiliated with or endorsed by the Jacksonville Jaguars or the NFL.

@@ -175,3 +175,14 @@ def test_a_strong_habit_is_a_tell_and_noise_is_not() -> None:
     calm = run.snaps.assign(y=(rng.random(len(run.snaps)) < 0.3).astype(int))
     noise = pr.tells(pr.ModelRun(calm, run.k, {}, 2025), "JAX", 2025, min_snaps=10)
     assert (noise["status"] != "tell").all()
+
+
+def test_finished_seasons_do_not_move_as_the_current_one_is_played() -> None:
+    df = _snaps()  # 2023-2025; 2025 is in progress
+    before = pr.fit_loso(df, f.FEATURES, in_progress=2025)
+    more_games = df.copy()
+    current = more_games["season"] == 2025
+    more_games.loc[current, "y"] = 1 - more_games.loc[current, "y"]
+    after = pr.fit_loso(more_games, f.FEATURES, in_progress=2025)
+    finished = df["season"] < 2025
+    pd.testing.assert_series_equal(before[finished], after[finished])

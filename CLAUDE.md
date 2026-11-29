@@ -20,7 +20,8 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 ## Model (M3, `src/jax/analytics/`)
 - Label: `qb_dropback` (called pass) on REG pass/run snaps, no 2-pt. Features: situation + look only (pre-snap).
   Never add play-action/RPO/screen/blitz (post-snap leak) or personnel/formation (missing in-season).
-- League model: LightGBM, leave-one-season-out, so every prediction is out-of-sample.
+- League model: LightGBM, leave-one-season-out, so every prediction is out-of-sample. The season in progress is
+  left out of finished seasons' training (`fit_loso(in_progress=...)`), so published past-season numbers never drift.
 - Team layer: logit offset from the same team's *earlier* games that season per (down group, look) bucket, with
   k in p(1-p) units (k=5 is about 21 snaps), tuned on finished seasons. Tests guard both no-leakage properties.
 - Tells: neutral snaps (wp 5-95%, not the last 2 min of a half), Beta posterior centred on the league expectation,
@@ -36,6 +37,13 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
   reference, always dashed and direct-labelled. Heatmap tints by the *shrunk* estimate (same `shrunk_rate` as tells).
 - Generated: `web/src/types/*.ts` from Pydantic (commit them). `web/public/data` is generated (ignored).
 - Write generated text files as UTF-8 explicitly: Python stdout here is cp1252 (it once corrupted index.css).
+
+## Opponent report (M5, `analytics/defense.py`, `reports/opponent.py`)
+- Blitz = 5+ pass rushers (FTN `n_blitzers` is exactly that). Light box <= 6, heavy >= 8. EPA allowed: higher is worse.
+- Coverage comes from the last *published* season, with both seasons' head coaches; `coach_changed` prints a warning.
+- One page per opponent (31); `index.json` carries `next_opponent` from the first unplayed JAX game.
+- Print check: `chrome --headless=new --print-to-pdf=out.pdf "http://localhost:5174/?view=opponent"`; both
+  reports must stay at two pages.
 
 ## Commands
 - `docker compose up -d`: Postgres on **5434** (hockey uses 5433).
@@ -55,7 +63,7 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - [x] M2 audit
 - [x] M3 predictability model + validation
 - [x] M4 self-scout view
-- [ ] M5 opponent tendencies + weekly report
+- [x] M5 opponent tendencies + weekly report
 - [ ] M6 game-management audit
 - [ ] M7 methodology page
 - [ ] M8 nightly + Vercel deploy

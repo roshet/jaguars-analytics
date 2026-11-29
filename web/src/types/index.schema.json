@@ -1,4 +1,53 @@
 {
+  "$defs": {
+    "NextGame": {
+      "properties": {
+        "team": {
+          "title": "Team",
+          "type": "string"
+        },
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        },
+        "gameday": {
+          "format": "date",
+          "title": "Gameday",
+          "type": "string"
+        },
+        "jax_home": {
+          "title": "Jax Home",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "team",
+        "week",
+        "gameday",
+        "jax_home"
+      ],
+      "title": "NextGame",
+      "type": "object"
+    },
+    "TeamRef": {
+      "properties": {
+        "team": {
+          "title": "Team",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "team",
+        "name"
+      ],
+      "title": "TeamRef",
+      "type": "object"
+    }
+  },
   "properties": {
     "team": {
       "title": "Team",
@@ -24,6 +73,23 @@
       "format": "date",
       "title": "Data Through",
       "type": "string"
+    },
+    "next_opponent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NextGame"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "opponents": {
+      "items": {
+        "$ref": "#/$defs/TeamRef"
+      },
+      "title": "Opponents",
+      "type": "array"
     }
   },
   "required": [
@@ -31,7 +97,9 @@
     "current_season",
     "seasons",
     "built_at",
-    "data_through"
+    "data_through",
+    "next_opponent",
+    "opponents"
   ],
   "title": "DataIndex",
   "type": "object"

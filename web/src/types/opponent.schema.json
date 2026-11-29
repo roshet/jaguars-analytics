@@ -1,0 +1,523 @@
+{
+  "$defs": {
+    "Coverage": {
+      "properties": {
+        "season": {
+          "title": "Season",
+          "type": "integer"
+        },
+        "coach": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coach"
+        },
+        "dropbacks": {
+          "title": "Dropbacks",
+          "type": "integer"
+        },
+        "man_rate": {
+          "title": "Man Rate",
+          "type": "number"
+        },
+        "league_man_rate": {
+          "title": "League Man Rate",
+          "type": "number"
+        },
+        "shells": {
+          "items": {
+            "$ref": "#/$defs/Shell"
+          },
+          "title": "Shells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "season",
+        "coach",
+        "dropbacks",
+        "man_rate",
+        "league_man_rate",
+        "shells"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "Game": {
+      "properties": {
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        },
+        "gameday": {
+          "format": "date",
+          "title": "Gameday",
+          "type": "string"
+        },
+        "jax_home": {
+          "title": "Jax Home",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "week",
+        "gameday",
+        "jax_home"
+      ],
+      "title": "Game",
+      "type": "object"
+    },
+    "Meeting": {
+      "properties": {
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        },
+        "gameday": {
+          "format": "date",
+          "title": "Gameday",
+          "type": "string"
+        },
+        "jax_score": {
+          "title": "Jax Score",
+          "type": "integer"
+        },
+        "opp_score": {
+          "title": "Opp Score",
+          "type": "integer"
+        },
+        "jax_plays": {
+          "title": "Jax Plays",
+          "type": "integer"
+        },
+        "jax_pass_rate": {
+          "title": "Jax Pass Rate",
+          "type": "number"
+        },
+        "jax_epa_play": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Jax Epa Play"
+        },
+        "blitz_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Blitz Rate"
+        },
+        "light_box_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Light Box Rate"
+        }
+      },
+      "required": [
+        "week",
+        "gameday",
+        "jax_score",
+        "opp_score",
+        "jax_plays",
+        "jax_pass_rate",
+        "jax_epa_play",
+        "blitz_rate",
+        "light_box_rate"
+      ],
+      "title": "Meeting",
+      "type": "object"
+    },
+    "Shell": {
+      "properties": {
+        "shell": {
+          "title": "Shell",
+          "type": "string"
+        },
+        "share": {
+          "title": "Share",
+          "type": "number"
+        },
+        "league_share": {
+          "title": "League Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "shell",
+        "share",
+        "league_share"
+      ],
+      "title": "Shell",
+      "type": "object"
+    },
+    "Split": {
+      "description": "One slice (a down group or a look): the opponent's defense against the league's.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "snaps": {
+          "title": "Snaps",
+          "type": "integer"
+        },
+        "dropbacks": {
+          "title": "Dropbacks",
+          "type": "integer"
+        },
+        "blitz_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Blitz Rate"
+        },
+        "league_blitz_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "League Blitz Rate"
+        },
+        "box": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Box"
+        },
+        "league_box": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "League Box"
+        },
+        "light_box_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Light Box Rate"
+        },
+        "league_light_box_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "League Light Box Rate"
+        },
+        "epa_pass": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Epa Pass"
+        },
+        "league_epa_pass": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "League Epa Pass"
+        },
+        "epa_rush": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Epa Rush"
+        },
+        "league_epa_rush": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "League Epa Rush"
+        },
+        "jax_snaps": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How often the Jaguars ran this look",
+          "title": "Jax Snaps"
+        },
+        "jax_tell": {
+          "default": false,
+          "title": "Jax Tell",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "snaps",
+        "dropbacks",
+        "blitz_rate",
+        "league_blitz_rate",
+        "box",
+        "league_box",
+        "light_box_rate",
+        "league_light_box_rate",
+        "epa_pass",
+        "league_epa_pass",
+        "epa_rush",
+        "league_epa_rush"
+      ],
+      "title": "Split",
+      "type": "object"
+    },
+    "Tile": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "league": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "League"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rank"
+        },
+        "good": {
+          "description": "\"low\": lower is better for the defense; \"neutral\": style, no better",
+          "title": "Good",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "value",
+        "league",
+        "rank",
+        "good"
+      ],
+      "title": "Tile",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "team": {
+      "title": "Team",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "season": {
+      "title": "Season",
+      "type": "integer"
+    },
+    "built_at": {
+      "format": "date-time",
+      "title": "Built At",
+      "type": "string"
+    },
+    "data_through": {
+      "format": "date",
+      "title": "Data Through",
+      "type": "string"
+    },
+    "game": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Game"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The next Jaguars game against this team, if scheduled"
+    },
+    "coach": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Coach"
+    },
+    "coach_last_season": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Coach Last Season"
+    },
+    "coach_changed": {
+      "title": "Coach Changed",
+      "type": "boolean"
+    },
+    "snaps": {
+      "title": "Snaps",
+      "type": "integer"
+    },
+    "teams_in_league": {
+      "title": "Teams In League",
+      "type": "integer"
+    },
+    "tiles": {
+      "items": {
+        "$ref": "#/$defs/Tile"
+      },
+      "title": "Tiles",
+      "type": "array"
+    },
+    "by_down": {
+      "items": {
+        "$ref": "#/$defs/Split"
+      },
+      "title": "By Down",
+      "type": "array"
+    },
+    "vs_jaguars_looks": {
+      "items": {
+        "$ref": "#/$defs/Split"
+      },
+      "title": "Vs Jaguars Looks",
+      "type": "array"
+    },
+    "meetings": {
+      "items": {
+        "$ref": "#/$defs/Meeting"
+      },
+      "title": "Meetings",
+      "type": "array"
+    },
+    "coverage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Coverage"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "team",
+    "name",
+    "season",
+    "built_at",
+    "data_through",
+    "game",
+    "coach",
+    "coach_last_season",
+    "coach_changed",
+    "snaps",
+    "teams_in_league",
+    "tiles",
+    "by_down",
+    "vs_jaguars_looks",
+    "meetings",
+    "coverage"
+  ],
+  "title": "OpponentReport",
+  "type": "object"
+}

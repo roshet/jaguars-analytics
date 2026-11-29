@@ -51,11 +51,19 @@ N_BINS = 10
 _EPS = 1e-6
 
 
-def fit_loso(df: pd.DataFrame, features: list[str]) -> pd.Series:
-    """Leave-one-season-out predictions of ``y`` from ``features``."""
+def fit_loso(df: pd.DataFrame, features: list[str], in_progress: int | None = None) -> pd.Series:
+    """Leave-one-season-out predictions of ``y`` from ``features``.
+
+    ``in_progress`` (the season still being played) is never in a *finished* season's
+    training set: otherwise every week's new games would re-fit the models for past
+    seasons and their published numbers would drift. It is itself predicted from
+    every finished season, as before.
+    """
     preds = pd.Series(np.nan, index=df.index, dtype="float64")
     for season in sorted(df["season"].unique()):
         train, test = df["season"] != season, df["season"] == season
+        if in_progress is not None and season != in_progress:
+            train &= df["season"] != in_progress
         if not train.any():
             raise ValueError("leave-one-season-out needs at least two seasons")
         model = lgb.LGBMClassifier(**MODEL_PARAMS)
@@ -160,10 +168,10 @@ class ModelRun:
 def build(df: pd.DataFrame) -> ModelRun:
     """Fit every layer. ``df`` is ``features.load_snaps`` output (or a test frame like it)."""
     out = df.copy()
-    out["p_baseline"] = fit_loso(out, BASELINE)
-    out["p_situation"] = fit_loso(out, SITUATION)
-    out["p_league"] = fit_loso(out, FEATURES)
     current = int(out["season"].max())
+    out["p_baseline"] = fit_loso(out, BASELINE, in_progress=current)
+    out["p_situation"] = fit_loso(out, SITUATION, in_progress=current)
+    out["p_league"] = fit_loso(out, FEATURES, in_progress=current)
     finished = out["season"] < current
     if not finished.any():
         raise ValueError("tuning k needs at least one finished season")
