@@ -57,6 +57,15 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - Verdicts: agree / close (< 1 WP pt, `CLOSE_CALL`) / disagree. Judge the decision, never the outcome.
 - nflverse posteam: the *kicking* team on punts, the *receiving* team on kickoffs.
 
+## Methodology page (M7, `reports/method.py`)
+- Assembled only from saved outputs: `season_counts`, `data/audit/latest.json`, `data/models/validation.json`,
+  `decisions_validation.json`. Every number on it is reproduced by a pipeline rerun; nothing is computed for the page.
+- `jax model build` also runs `false_tell_rate` (200 no-habit replays): without the chance test ~54% of seasons show a
+  false tell, with it ~4%. Keep it in the build so the page's claim stays current.
+- Narrative text that cites development findings (trees +4.8 pts on 2-pt, spline punting at 2:00, non-monotone key-number
+  buckets) describes history, not current data: update it if those models change.
+- Long reading sections pass `split` to `Section` so print can flow; the two-page reports must not.
+
 ## Commands
 - `docker compose up -d`: Postgres on **5434** (hockey uses 5433).
 - `.venv/Scripts/jax db upgrade`, `.venv/Scripts/jax info`
@@ -77,6 +86,6 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - [x] M4 self-scout view
 - [x] M5 opponent tendencies + weekly report
 - [x] M6 game-management audit (4th downs only)
-- [ ] M7 methodology page
+- [x] M7 methodology page
 - [ ] M8 nightly + Vercel deploy
 - [ ] M9 README for recruiters, public GitHub, 1-page PDF sample report

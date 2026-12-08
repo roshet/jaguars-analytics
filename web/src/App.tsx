@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { dataUrl, freshnessText, getJson } from "./data";
 import { DecisionsPage } from "./report/DecisionsPage";
+import { MethodPage } from "./report/MethodPage";
 import { OpponentPage } from "./report/OpponentPage";
 import { SelfScoutPage } from "./report/SelfScoutPage";
 import type { DecisionReport } from "./types/decisions";
 import type { DataIndex } from "./types/index";
+import type { MethodReport } from "./types/method";
 import type { OpponentReport } from "./types/opponent";
 import type { SelfScoutReport } from "./types/self-scout";
 import { type View, VIEWS, urlForView, viewFromSearch } from "./views";
@@ -19,6 +21,7 @@ export function App() {
   const [picked, setPicked] = useState<string | null>(teamFromSearch);
   const [opponent, setOpponent] = useState<OpponentReport | null>(null);
   const [decisions, setDecisions] = useState<DecisionReport | null>(null);
+  const [method, setMethod] = useState<MethodReport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const team = picked ?? index?.next_opponent?.team ?? index?.opponents[0]?.team ?? null;
@@ -56,6 +59,17 @@ export function App() {
       .then((data) => { setError(null); setDecisions(data); })
       .catch((e: Error) => setError(e.message));
   }, [view, index, decisions]);
+
+  useEffect(() => {
+    if (view !== "method" || !index || method) return;
+    if (!index.pages.includes("method")) {
+      setError("The methodology page hasn't been built yet (jax audit, then jax export static).");
+      return;
+    }
+    getJson<MethodReport>(dataUrl("method", index.current_season))
+      .then((data) => { setError(null); setMethod(data); })
+      .catch((e: Error) => setError(e.message));
+  }, [view, index, method]);
 
   useEffect(() => {
     const url = new URL(urlForView(window.location.href, view), window.location.href);
@@ -102,12 +116,7 @@ export function App() {
       {view === "self-scout" && selfScout && <SelfScoutPage report={selfScout} freshness={freshness} />}
       {view === "opponent" && opponent && opponent.team === team && <OpponentPage report={opponent} />}
       {view === "decisions" && decisions && <DecisionsPage report={decisions} />}
-      {view === "method" && (
-        <main className="sheet mx-auto max-w-[8.5in] px-4 py-6" style={{ background: "var(--surface)" }}>
-          <h1 className="text-xl font-bold">{VIEWS.find((v) => v.id === view)!.label}</h1>
-          <p className="mt-2 text-sm" style={{ color: "var(--ink-2)" }}>Coming soon: this page is built in a later milestone.</p>
-        </main>
-      )}
+      {view === "method" && method && <MethodPage report={method} />}
     </div>
   );
 }

@@ -9,7 +9,8 @@ Layout, under ``out``:
 - ``index.json``: team, current season, the seasons with pages, when built, data through;
 - ``<season>/self-scout.json``;
 - ``<season>/opponent/<TEAM>.json`` for every other team, and ``next_opponent`` in the index;
-- ``<season>/decisions.json`` when a decision audit has been saved.
+- ``<season>/decisions.json`` when a decision audit has been saved;
+- ``method.json``, the methodology page (not tied to a season).
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from sqlalchemy import Engine
 from jax.analytics import defense
 from jax.analytics.predictability import ModelRun
 from jax.reports import decisions as decisions_report
+from jax.reports import method as method_report
 from jax.reports import opponent, self_scout
 
 #: Windows refuses to rename a folder another process holds for a moment: retry ~5 s.
@@ -79,6 +81,7 @@ def export_static(
     built_at: datetime,
     engine: Engine | None = None,
     decisions: pd.DataFrame | None = None,
+    method: method_report.MethodReport | None = None,
 ) -> DataIndex:
     """Write the site's data to ``out``, replacing what was there in one step.
 
@@ -120,6 +123,9 @@ def export_static(
         pages.append("decisions")
     if engine is not None:
         pages.append("opponent")
+    if method is not None:
+        _write(staging / "method.json", method)
+        pages.append("method")
 
     index = DataIndex(
         team=team,
@@ -149,6 +155,7 @@ def schemas() -> dict[str, dict[str, object]]:
         "self-scout": self_scout.SelfScoutReport.model_json_schema(),
         "opponent": opponent.OpponentReport.model_json_schema(),
         "decisions": decisions_report.DecisionReport.model_json_schema(),
+        "method": method_report.MethodReport.model_json_schema(),
     }
 
 

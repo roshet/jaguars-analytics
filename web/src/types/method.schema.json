@@ -1,0 +1,375 @@
+{
+  "$defs": {
+    "AuditCheck": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "warn",
+            "fail"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "title",
+        "severity",
+        "status",
+        "summary",
+        "why"
+      ],
+      "title": "AuditCheck",
+      "type": "object"
+    },
+    "CalibrationBin": {
+      "properties": {
+        "predicted": {
+          "title": "Predicted",
+          "type": "number"
+        },
+        "observed": {
+          "title": "Observed",
+          "type": "number"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "predicted",
+        "observed",
+        "n"
+      ],
+      "title": "CalibrationBin",
+      "type": "object"
+    },
+    "Decisions": {
+      "properties": {
+        "plays": {
+          "title": "Plays",
+          "type": "integer"
+        },
+        "log_loss": {
+          "title": "Log Loss",
+          "type": "number"
+        },
+        "log_loss_nflverse": {
+          "title": "Log Loss Nflverse",
+          "type": "number"
+        },
+        "calibration": {
+          "items": {
+            "$ref": "#/$defs/CalibrationBin"
+          },
+          "title": "Calibration",
+          "type": "array"
+        },
+        "fg_make": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Fg Make",
+          "type": "object"
+        },
+        "fourth_and_convert": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Fourth And Convert",
+          "type": "object"
+        },
+        "decisions": {
+          "title": "Decisions",
+          "type": "integer"
+        },
+        "verdicts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Verdicts",
+          "type": "object"
+        },
+        "league_go_rate_when_go": {
+          "title": "League Go Rate When Go",
+          "type": "number"
+        },
+        "close_call": {
+          "title": "Close Call",
+          "type": "number"
+        },
+        "handover_seconds": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Handover Seconds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plays",
+        "log_loss",
+        "log_loss_nflverse",
+        "calibration",
+        "fg_make",
+        "fourth_and_convert",
+        "decisions",
+        "verdicts",
+        "league_go_rate_when_go",
+        "close_call",
+        "handover_seconds"
+      ],
+      "title": "Decisions",
+      "type": "object"
+    },
+    "FalseTells": {
+      "properties": {
+        "sims": {
+          "title": "Sims",
+          "type": "integer"
+        },
+        "uncorrected": {
+          "description": "Share of no-habit seasons with a bucket outside the 80% range",
+          "title": "Uncorrected",
+          "type": "number"
+        },
+        "corrected": {
+          "description": "Share with a bucket that also passes the chance test",
+          "title": "Corrected",
+          "type": "number"
+        }
+      },
+      "required": [
+        "sims",
+        "uncorrected",
+        "corrected"
+      ],
+      "title": "FalseTells",
+      "type": "object"
+    },
+    "ModelScore": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "log_loss": {
+          "title": "Log Loss",
+          "type": "number"
+        },
+        "brier": {
+          "title": "Brier",
+          "type": "number"
+        },
+        "accuracy": {
+          "title": "Accuracy",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "log_loss",
+        "brier",
+        "accuracy"
+      ],
+      "title": "ModelScore",
+      "type": "object"
+    },
+    "Predictability": {
+      "properties": {
+        "snaps": {
+          "title": "Snaps",
+          "type": "integer"
+        },
+        "seasons": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Seasons",
+          "type": "array"
+        },
+        "pass_rate": {
+          "title": "Pass Rate",
+          "type": "number"
+        },
+        "k": {
+          "title": "K",
+          "type": "number"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/ModelScore"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "by_season": {
+          "items": {
+            "$ref": "#/$defs/SeasonScore"
+          },
+          "title": "By Season",
+          "type": "array"
+        },
+        "calibration": {
+          "items": {
+            "$ref": "#/$defs/CalibrationBin"
+          },
+          "title": "Calibration",
+          "type": "array"
+        },
+        "false_tells": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FalseTells"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "snaps",
+        "seasons",
+        "pass_rate",
+        "k",
+        "models",
+        "by_season",
+        "calibration",
+        "false_tells"
+      ],
+      "title": "Predictability",
+      "type": "object"
+    },
+    "SeasonCoverage": {
+      "properties": {
+        "season": {
+          "title": "Season",
+          "type": "integer"
+        },
+        "games": {
+          "title": "Games",
+          "type": "integer"
+        },
+        "plays": {
+          "title": "Plays",
+          "type": "integer"
+        },
+        "ftn_charted": {
+          "title": "Ftn Charted",
+          "type": "integer"
+        },
+        "participation": {
+          "title": "Participation",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "season",
+        "games",
+        "plays",
+        "ftn_charted",
+        "participation"
+      ],
+      "title": "SeasonCoverage",
+      "type": "object"
+    },
+    "SeasonScore": {
+      "properties": {
+        "season": {
+          "title": "Season",
+          "type": "integer"
+        },
+        "baseline_accuracy": {
+          "title": "Baseline Accuracy",
+          "type": "number"
+        },
+        "league_accuracy": {
+          "title": "League Accuracy",
+          "type": "number"
+        },
+        "league_log_loss": {
+          "title": "League Log Loss",
+          "type": "number"
+        }
+      },
+      "required": [
+        "season",
+        "baseline_accuracy",
+        "league_accuracy",
+        "league_log_loss"
+      ],
+      "title": "SeasonScore",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "built_at": {
+      "format": "date-time",
+      "title": "Built At",
+      "type": "string"
+    },
+    "coverage": {
+      "items": {
+        "$ref": "#/$defs/SeasonCoverage"
+      },
+      "title": "Coverage",
+      "type": "array"
+    },
+    "audit": {
+      "items": {
+        "$ref": "#/$defs/AuditCheck"
+      },
+      "title": "Audit",
+      "type": "array"
+    },
+    "predictability": {
+      "$ref": "#/$defs/Predictability"
+    },
+    "decisions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Decisions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "built_at",
+    "coverage",
+    "audit",
+    "predictability",
+    "decisions"
+  ],
+  "title": "MethodReport",
+  "type": "object"
+}

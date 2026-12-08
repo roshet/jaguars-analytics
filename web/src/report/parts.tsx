@@ -3,9 +3,12 @@ import { type ReactNode, useCallback, useRef, useState } from "react";
 /* Shared page pieces: section frame, stat tile, and a hover tooltip for hand-drawn marks
    (Recharts charts use Recharts' own tooltip). */
 
-export function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+/** A titled block. Printed, it never splits across a page unless ``split`` (long reading sections). */
+export function Section({ title, note, children, split }: {
+  title: string; note?: ReactNode; children: ReactNode; split?: boolean;
+}) {
   return (
-    <section className="mt-6">
+    <section className={split ? "split mt-6" : "mt-6"}>
       <h2 className="text-base font-bold">{title}</h2>
       {note && <p className="mt-0.5 text-xs" style={{ color: "var(--ink-2)" }}>{note}</p>}
       <div className="mt-2">{children}</div>

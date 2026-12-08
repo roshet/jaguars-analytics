@@ -235,7 +235,18 @@ def export_static_cmd(
     except LookupError as exc:
         console.print(f"[yellow]{exc}; skipping the game-management page[/yellow]")
         graded = None
-    index = export_static(run, team, out, datetime.now(UTC), engine, graded)
+    from jax.reports import method
+
+    now = datetime.now(UTC)
+    audit_path = settings.resolve(settings.audit_path)
+    page = None
+    if audit_path.exists():
+        page = method.build(engine, settings.resolve(settings.models_dir), audit_path, now)
+    else:
+        console.print(
+            "[yellow]no audit results: run `jax audit`; skipping the methodology page[/yellow]"
+        )
+    index = export_static(run, team, out, now, engine, graded, page)
     nxt = index.next_opponent
     console.print(
         f"Exported {team} {index.current_season} (data through {index.data_through}): self-scout "

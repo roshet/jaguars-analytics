@@ -49,7 +49,7 @@ def test_export_swaps_in_a_complete_set(tmp_path: Path) -> None:
 
 
 def test_schemas_cover_every_page() -> None:
-    assert set(schemas()) == {"index", "self-scout", "opponent", "decisions"}
+    assert set(schemas()) == {"index", "self-scout", "opponent", "decisions", "method"}
 
 
 def test_heatmap_and_tells_shrink_alike() -> None:

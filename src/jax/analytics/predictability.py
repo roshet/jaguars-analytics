@@ -348,3 +348,30 @@ def tells(
     grouped["abs_gap"] = grouped["gap"].abs()
     ordered = grouped.sort_values(["rank", "abs_gap", "snaps"], ascending=[True, False, False])
     return ordered.drop(columns=["rank", "abs_gap"]).reset_index(drop=True)
+
+
+def false_tell_rate(
+    run: ModelRun, team: str, season: int, *, sims: int = 200, seed: int = 0
+) -> dict[str, float]:
+    """How often an offense with *no* habits would still show tells, with and without the test.
+
+    Replays ``team``'s neutral snaps ``sims`` times with every call drawn at the league
+    model's own odds, so any "tell" is luck by construction. ``uncorrected`` counts a
+    season as fooled when any bucket's 80% interval excludes the league; ``corrected``
+    when any bucket passes the chance test as well (what the page calls a Tell).
+    """
+    rng = np.random.default_rng(seed)
+    mine = (run.snaps["posteam"] == team) & (run.snaps["season"] == season) & run.snaps["neutral"]
+    p = run.snaps.loc[mine, "p_league"].to_numpy()
+    uncorrected = corrected = 0
+    for _ in range(sims):
+        sim = run.snaps.copy()
+        sim.loc[mine, "y"] = (rng.random(len(p)) < p).astype(int)
+        t = tells(ModelRun(sim, run.k, run.k_scores, run.current_season), team, season)
+        uncorrected += bool(t["departs"].any())
+        corrected += bool((t["status"] == "tell").any())
+    return {
+        "sims": float(sims),
+        "uncorrected": round(uncorrected / sims, 3),
+        "corrected": round(corrected / sims, 3),
+    }
