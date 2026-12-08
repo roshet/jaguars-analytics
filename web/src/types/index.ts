@@ -1,6 +1,7 @@
 /* Generated from the Pydantic DataIndex model by npm run gen:types. Do not edit. */
 
 export type Team = string;
+export type Pages = string[];
 export type CurrentSeason = number;
 export type Seasons = number[];
 export type BuiltAt = string;
@@ -15,6 +16,7 @@ export type Opponents = TeamRef[];
 
 export interface DataIndex {
   team: Team;
+  pages: Pages;
   current_season: CurrentSeason;
   seasons: Seasons;
   built_at: BuiltAt;

@@ -45,6 +45,18 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - Print check: `chrome --headless=new --print-to-pdf=out.pdf "http://localhost:5174/?view=opponent"`; both
   reports must stay at two pages.
 
+## Decision audit (M6, `analytics/decisions.py`, `reports/decisions.py`)
+- `jax decisions build` (~1 min) fits WP + conversion/FG/punt models leave-one-season-out, grades every REG 4th
+  down, saves `data/models/decisions.parquet` and `decisions_validation.json`; `jax export static` reads them.
+- WP model = spline logistic (Platt-calibrated across seasons) for most of the game, blended to a monotone
+  LightGBM over the last 8:00 to 2:00 of the game (`handover`). Why: trees are bumpy between nearby states (they
+  valued 2-pt up 6 early at +4.8 WP pts); the spline model can't learn late clock-killing (it valued a punt down 3
+  at 2:00 as best). Validation: log-loss 0.475 vs nflverse wp 0.502, calibrated across the range.
+- Late-game margin buckets stay coarse: one-bucket-per-key-number made the model non-monotone (up 7 < up 6).
+- NOT graded: two-point tries (key-number effects the model can't learn) and timeouts (no counterfactual).
+- Verdicts: agree / close (< 1 WP pt, `CLOSE_CALL`) / disagree. Judge the decision, never the outcome.
+- nflverse posteam: the *kicking* team on punts, the *receiving* team on kickoffs.
+
 ## Commands
 - `docker compose up -d`: Postgres on **5434** (hockey uses 5433).
 - `.venv/Scripts/jax db upgrade`, `.venv/Scripts/jax info`
@@ -54,7 +66,7 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - `.venv/Scripts/jax model build`: league model + team layer, saves `play_predictions`, writes
   `data/models/validation.json` and `team_predictability.json`, prints JAX tells (~1 min)
 - `.venv/Scripts/python -m pytest`, `.venv/Scripts/ruff check .`, `.venv/Scripts/mypy`
-- `.venv/Scripts/jax export static` (from the saved model run, no refit) and `jax export schema` → `cd web && npm run gen:types`
+- `.venv/Scripts/jax decisions build` (M6 audit, ~1 min), then `.venv/Scripts/jax export static` (from the saved model run, no refit) and `jax export schema` → `cd web && npm run gen:types`
 - `cd web && npm test && npm run build && npm run dev` (dev server on 5174)
 
 ## Milestones
@@ -64,7 +76,7 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - [x] M3 predictability model + validation
 - [x] M4 self-scout view
 - [x] M5 opponent tendencies + weekly report
-- [ ] M6 game-management audit
+- [x] M6 game-management audit (4th downs only)
 - [ ] M7 methodology page
 - [ ] M8 nightly + Vercel deploy
 - [ ] M9 README for recruiters, public GitHub, 1-page PDF sample report

@@ -14,7 +14,7 @@ describe("data helpers", () => {
   });
   it("reads dates as calendar dates", () => expect(shortDate("2026-11-22")).toBe("Nov 22"));
   it("says how fresh the data is", () => {
-    const index = { team: "JAX", current_season: 2026, seasons: [2026], built_at: "2026-11-24T12:00:00Z", data_through: "2026-11-22", next_opponent: null, opponents: [] };
+    const index = { team: "JAX", current_season: 2026, seasons: [2026], built_at: "2026-11-24T12:00:00Z", data_through: "2026-11-22", next_opponent: null, opponents: [], pages: ["self-scout"] };
     expect(freshnessText(index)).toBe("Data through Nov 22 · updated Nov 24");
   });
   it("formats ranks and rates", () => {

@@ -3,7 +3,7 @@ import type { DataIndex } from "./types/index";
 /* The deployed site is static: `jax export static` writes every page under public/data,
    and the app reads those files. Nothing is computed per request. */
 
-export type Page = "self-scout" | "opponent";
+export type Page = "self-scout" | "opponent" | "decisions";
 
 export function dataUrl(page: Page, season: number, team?: string): string {
   return page === "opponent" ? `/data/${season}/opponent/${team}.json` : `/data/${season}/${page}.json`;

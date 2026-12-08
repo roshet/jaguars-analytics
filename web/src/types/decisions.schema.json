@@ -1,0 +1,386 @@
+{
+  "$defs": {
+    "Decision": {
+      "properties": {
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        },
+        "opponent": {
+          "title": "Opponent",
+          "type": "string"
+        },
+        "qtr": {
+          "title": "Qtr",
+          "type": "integer"
+        },
+        "clock": {
+          "description": "Time left in the quarter, \"12:41\"",
+          "title": "Clock",
+          "type": "string"
+        },
+        "margin": {
+          "description": "The team's lead (negative: trailing) before the snap",
+          "title": "Margin",
+          "type": "integer"
+        },
+        "down": {
+          "title": "Down",
+          "type": "integer"
+        },
+        "ydstogo": {
+          "title": "Ydstogo",
+          "type": "integer"
+        },
+        "yardline_100": {
+          "title": "Yardline 100",
+          "type": "integer"
+        },
+        "field": {
+          "description": "\"own 25\", \"opp 42\", \"midfield\"",
+          "title": "Field",
+          "type": "string"
+        },
+        "choice": {
+          "enum": [
+            "go",
+            "fg",
+            "punt"
+          ],
+          "title": "Choice",
+          "type": "string"
+        },
+        "best": {
+          "enum": [
+            "go",
+            "fg",
+            "punt"
+          ],
+          "title": "Best",
+          "type": "string"
+        },
+        "wp_go": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wp Go"
+        },
+        "wp_fg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wp Fg"
+        },
+        "wp_punt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wp Punt"
+        },
+        "p_convert": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P Convert"
+        },
+        "p_make": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P Make"
+        },
+        "cost": {
+          "description": "Win probability the choice gave up against the best option",
+          "title": "Cost",
+          "type": "number"
+        },
+        "edge": {
+          "description": "How far the best option was ahead of the next one",
+          "title": "Edge",
+          "type": "number"
+        },
+        "verdict": {
+          "enum": [
+            "agree",
+            "close",
+            "disagree"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "week",
+        "opponent",
+        "qtr",
+        "clock",
+        "margin",
+        "down",
+        "ydstogo",
+        "yardline_100",
+        "field",
+        "choice",
+        "best",
+        "wp_go",
+        "wp_fg",
+        "wp_punt",
+        "p_convert",
+        "p_make",
+        "cost",
+        "edge",
+        "verdict",
+        "description"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "GameRow": {
+      "properties": {
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        },
+        "gameday": {
+          "format": "date",
+          "title": "Gameday",
+          "type": "string"
+        },
+        "opponent": {
+          "title": "Opponent",
+          "type": "string"
+        },
+        "decisions": {
+          "title": "Decisions",
+          "type": "integer"
+        },
+        "against": {
+          "title": "Against",
+          "type": "integer"
+        },
+        "cost": {
+          "title": "Cost",
+          "type": "number"
+        }
+      },
+      "required": [
+        "week",
+        "gameday",
+        "opponent",
+        "decisions",
+        "against",
+        "cost"
+      ],
+      "title": "GameRow",
+      "type": "object"
+    },
+    "TeamRow": {
+      "properties": {
+        "team": {
+          "title": "Team",
+          "type": "string"
+        },
+        "decisions": {
+          "title": "Decisions",
+          "type": "integer"
+        },
+        "cost": {
+          "title": "Cost",
+          "type": "number"
+        },
+        "go_rate_when_go": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Went for it when the model favoured going by 1+ point",
+          "title": "Go Rate When Go"
+        },
+        "rank_cost": {
+          "description": "1 = least win probability given up",
+          "title": "Rank Cost",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "team",
+        "decisions",
+        "cost",
+        "go_rate_when_go",
+        "rank_cost"
+      ],
+      "title": "TeamRow",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "team": {
+      "title": "Team",
+      "type": "string"
+    },
+    "season": {
+      "title": "Season",
+      "type": "integer"
+    },
+    "built_at": {
+      "format": "date-time",
+      "title": "Built At",
+      "type": "string"
+    },
+    "data_through": {
+      "format": "date",
+      "title": "Data Through",
+      "type": "string"
+    },
+    "close_call": {
+      "title": "Close Call",
+      "type": "number"
+    },
+    "decisions": {
+      "title": "Decisions",
+      "type": "integer"
+    },
+    "agree": {
+      "title": "Agree",
+      "type": "integer"
+    },
+    "close": {
+      "title": "Close",
+      "type": "integer"
+    },
+    "against": {
+      "title": "Against",
+      "type": "integer"
+    },
+    "cost": {
+      "title": "Cost",
+      "type": "number"
+    },
+    "go_rate_when_go": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Go Rate When Go"
+    },
+    "league_go_rate_when_go": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "League Go Rate When Go"
+    },
+    "rank_cost": {
+      "title": "Rank Cost",
+      "type": "integer"
+    },
+    "rank_go_rate": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "1 = goes for it most often when it should",
+      "title": "Rank Go Rate"
+    },
+    "teams_in_league": {
+      "title": "Teams In League",
+      "type": "integer"
+    },
+    "by_game": {
+      "items": {
+        "$ref": "#/$defs/GameRow"
+      },
+      "title": "By Game",
+      "type": "array"
+    },
+    "biggest": {
+      "description": "The calls the model disagreed with, costliest first",
+      "items": {
+        "$ref": "#/$defs/Decision"
+      },
+      "title": "Biggest",
+      "type": "array"
+    },
+    "all": {
+      "items": {
+        "$ref": "#/$defs/Decision"
+      },
+      "title": "All",
+      "type": "array"
+    },
+    "league": {
+      "items": {
+        "$ref": "#/$defs/TeamRow"
+      },
+      "title": "League",
+      "type": "array"
+    }
+  },
+  "required": [
+    "team",
+    "season",
+    "built_at",
+    "data_through",
+    "close_call",
+    "decisions",
+    "agree",
+    "close",
+    "against",
+    "cost",
+    "go_rate_when_go",
+    "league_go_rate_when_go",
+    "rank_cost",
+    "rank_go_rate",
+    "teams_in_league",
+    "by_game",
+    "biggest",
+    "all",
+    "league"
+  ],
+  "title": "DecisionReport",
+  "type": "object"
+}

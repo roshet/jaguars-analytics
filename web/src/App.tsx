@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { dataUrl, freshnessText, getJson } from "./data";
+import { DecisionsPage } from "./report/DecisionsPage";
 import { OpponentPage } from "./report/OpponentPage";
 import { SelfScoutPage } from "./report/SelfScoutPage";
+import type { DecisionReport } from "./types/decisions";
 import type { DataIndex } from "./types/index";
 import type { OpponentReport } from "./types/opponent";
 import type { SelfScoutReport } from "./types/self-scout";
@@ -16,6 +18,7 @@ export function App() {
   const [selfScout, setSelfScout] = useState<SelfScoutReport | null>(null);
   const [picked, setPicked] = useState<string | null>(teamFromSearch);
   const [opponent, setOpponent] = useState<OpponentReport | null>(null);
+  const [decisions, setDecisions] = useState<DecisionReport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const team = picked ?? index?.next_opponent?.team ?? index?.opponents[0]?.team ?? null;
@@ -42,6 +45,17 @@ export function App() {
       .then((data) => { setError(null); setOpponent(data); })
       .catch((e: Error) => setError(e.message));
   }, [view, index, team]);
+
+  useEffect(() => {
+    if (view !== "decisions" || !index || decisions) return;
+    if (!index.pages.includes("decisions")) {
+      setError("The game-management page hasn't been built yet (jax decisions build, then jax export static).");
+      return;
+    }
+    getJson<DecisionReport>(dataUrl("decisions", index.current_season))
+      .then((data) => { setError(null); setDecisions(data); })
+      .catch((e: Error) => setError(e.message));
+  }, [view, index, decisions]);
 
   useEffect(() => {
     const url = new URL(urlForView(window.location.href, view), window.location.href);
@@ -87,7 +101,8 @@ export function App() {
       {error && <p className="no-print mx-auto max-w-[8.5in] px-4 text-sm" style={{ color: "var(--accent)" }}>{error}</p>}
       {view === "self-scout" && selfScout && <SelfScoutPage report={selfScout} freshness={freshness} />}
       {view === "opponent" && opponent && opponent.team === team && <OpponentPage report={opponent} />}
-      {(view === "decisions" || view === "method") && (
+      {view === "decisions" && decisions && <DecisionsPage report={decisions} />}
+      {view === "method" && (
         <main className="sheet mx-auto max-w-[8.5in] px-4 py-6" style={{ background: "var(--surface)" }}>
           <h1 className="text-xl font-bold">{VIEWS.find((v) => v.id === view)!.label}</h1>
           <p className="mt-2 text-sm" style={{ color: "var(--ink-2)" }}>Coming soon: this page is built in a later milestone.</p>

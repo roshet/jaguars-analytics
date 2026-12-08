@@ -228,7 +228,14 @@ def export_static_cmd(
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1) from exc
     out = settings.resolve(settings.export_dir)
-    index = export_static(run, team, out, datetime.now(UTC), engine)
+    from jax.analytics import decisions
+
+    try:
+        graded = decisions.load_saved(settings.resolve(settings.models_dir))
+    except LookupError as exc:
+        console.print(f"[yellow]{exc}; skipping the game-management page[/yellow]")
+        graded = None
+    index = export_static(run, team, out, datetime.now(UTC), engine, graded)
     nxt = index.next_opponent
     console.print(
         f"Exported {team} {index.current_season} (data through {index.data_through}): self-scout "
@@ -245,3 +252,29 @@ def export_schema() -> None:
 
     for path in write_schemas(PROJECT_ROOT / "web" / "src" / "types"):
         console.print(f"wrote {path}")
+
+
+decisions_app = typer.Typer(help="The 4th-down decision audit (M6).")
+app.add_typer(decisions_app, name="decisions")
+
+
+@decisions_app.command("build")
+def decisions_build() -> None:
+    """Fit the win-probability and supporting models, grade every 4th down, save the results."""
+    from jax.analytics import decisions
+
+    settings = get_settings()
+    audit = decisions.audit(decisions.load(make_engine()))
+    decisions.save(audit, settings.resolve(settings.models_dir))
+    v = decisions.validation(audit)
+    console.print(
+        f"{v['decisions']:,} 4th downs graded {v['verdicts']}; WP log-loss {v['log_loss']} "
+        f"(nflverse {v['log_loss_nflverse']})"
+    )
+    f = audit.fourth
+    mine = f[(f["posteam"] == TEAM) & (f["season"] == audit.in_progress)]
+    against = int((mine["verdict"] == "disagree").sum())
+    console.print(
+        f"{TEAM} {audit.in_progress}: {len(mine)} decisions, {against} against the model, "
+        f"{mine['cost'].sum():.2f} wins of win probability given up"
+    )

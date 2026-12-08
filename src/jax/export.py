@@ -8,7 +8,8 @@ Layout, under ``out``:
 
 - ``index.json``: team, current season, the seasons with pages, when built, data through;
 - ``<season>/self-scout.json``;
-- ``<season>/opponent/<TEAM>.json`` for every other team, and ``next_opponent`` in the index.
+- ``<season>/opponent/<TEAM>.json`` for every other team, and ``next_opponent`` in the index;
+- ``<season>/decisions.json`` when a decision audit has been saved.
 """
 
 from __future__ import annotations
@@ -19,11 +20,13 @@ import time
 from datetime import date, datetime
 from pathlib import Path
 
+import pandas as pd
 from pydantic import BaseModel
 from sqlalchemy import Engine
 
 from jax.analytics import defense
 from jax.analytics.predictability import ModelRun
+from jax.reports import decisions as decisions_report
 from jax.reports import opponent, self_scout
 
 #: Windows refuses to rename a folder another process holds for a moment: retry ~5 s.
@@ -44,6 +47,7 @@ class TeamRef(BaseModel):
 
 class DataIndex(BaseModel):
     team: str
+    pages: list[str]
     current_season: int
     seasons: list[int]
     built_at: datetime
@@ -69,7 +73,12 @@ def _rename(src: Path, dst: Path) -> None:
 
 
 def export_static(
-    run: ModelRun, team: str, out: Path, built_at: datetime, engine: Engine | None = None
+    run: ModelRun,
+    team: str,
+    out: Path,
+    built_at: datetime,
+    engine: Engine | None = None,
+    decisions: pd.DataFrame | None = None,
 ) -> DataIndex:
     """Write the site's data to ``out``, replacing what was there in one step.
 
@@ -99,8 +108,22 @@ def export_static(
             opp, game = found
             next_game = NextGame(team=opp, **game.model_dump())
 
+    pages = ["self-scout"]
+    if (
+        decisions is not None
+        and ((decisions["season"] == season) & (decisions["posteam"] == team)).any()
+    ):
+        _write(
+            staging / str(season) / "decisions.json",
+            decisions_report.build(decisions, team, season, built_at),
+        )
+        pages.append("decisions")
+    if engine is not None:
+        pages.append("opponent")
+
     index = DataIndex(
         team=team,
+        pages=pages,
         current_season=season,
         seasons=[season],
         built_at=built_at,
@@ -125,6 +148,7 @@ def schemas() -> dict[str, dict[str, object]]:
         "index": DataIndex.model_json_schema(),
         "self-scout": self_scout.SelfScoutReport.model_json_schema(),
         "opponent": opponent.OpponentReport.model_json_schema(),
+        "decisions": decisions_report.DecisionReport.model_json_schema(),
     }
 
 

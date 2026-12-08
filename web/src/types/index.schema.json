@@ -53,6 +53,13 @@
       "title": "Team",
       "type": "string"
     },
+    "pages": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
     "current_season": {
       "title": "Current Season",
       "type": "integer"
@@ -94,6 +101,7 @@
   },
   "required": [
     "team",
+    "pages",
     "current_season",
     "seasons",
     "built_at",
