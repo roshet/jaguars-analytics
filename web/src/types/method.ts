@@ -49,6 +49,29 @@ export type Decisions1 = number;
 export type LeagueGoRateWhenGo = number;
 export type CloseCall = number;
 export type HandoverSeconds = number[];
+export type Week = number;
+export type Opponent = string;
+export type Qtr = number;
+export type Clock = string;
+export type Margin = number;
+export type Ydstogo = number;
+export type Field = string;
+export type KickYards = number | null;
+export type Choice = "go" | "fg" | "punt";
+export type Best = "go" | "fg" | "punt";
+export type Cost = number;
+export type Description = string;
+/**
+ * Chance it works (convert, or make the kick); None for a punt
+ */
+export type Chance = number | null;
+export type WinIfYes = number | null;
+export type WinIfNo = number | null;
+/**
+ * A punt: where the other team takes over, "own 10"
+ */
+export type Lands = string | null;
+export type Total = number;
 
 export interface MethodReport {
   built_at: BuiltAt;
@@ -116,6 +139,7 @@ export interface Decisions {
   league_go_rate_when_go: LeagueGoRateWhenGo;
   close_call: CloseCall;
   handover_seconds: HandoverSeconds;
+  example?: WorkedCall | null;
 }
 export interface FgMake {
   [k: string]: number;
@@ -125,4 +149,34 @@ export interface FourthAndConvert {
 }
 export interface Verdicts {
   [k: string]: number;
+}
+/**
+ * The season's costliest 4th down, with every number behind its grade.
+ */
+export interface WorkedCall {
+  week: Week;
+  opponent: Opponent;
+  qtr: Qtr;
+  clock: Clock;
+  margin: Margin;
+  ydstogo: Ydstogo;
+  field: Field;
+  kick_yards: KickYards;
+  choice: Choice;
+  best: Best;
+  cost: Cost;
+  description: Description;
+  go: Branch;
+  fg: Branch | null;
+  punt: Branch | null;
+}
+/**
+ * One option of a worked 4th down: its odds and what each outcome leaves.
+ */
+export interface Branch {
+  chance: Chance;
+  win_if_yes: WinIfYes;
+  win_if_no: WinIfNo;
+  lands?: Lands;
+  total: Total;
 }

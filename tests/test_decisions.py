@@ -135,3 +135,14 @@ def test_report_totals_and_wording() -> None:
 def test_field_and_clock_labels() -> None:
     assert [report._field(y) for y in (75, 50, 42)] == ["own 25", "midfield", "opp 42"]
     assert report._clock(4, 120) == "2:00" and report._clock(1, 3540) == "14:00"
+
+
+def test_the_pieces_add_up_to_each_option() -> None:
+    v = d.value_fourth_downs(_fourth(), FlatWP(), _sub(p_convert=0.6, p_make=0.5)).iloc[0]  # type: ignore[arg-type]
+    assert v["wp_go"] == pytest.approx(
+        v["p_convert"] * v["win_convert"] + (1 - v["p_convert"]) * v["win_fail"]
+    )
+    assert v["wp_fg"] == pytest.approx(
+        v["p_make"] * v["win_made"] + (1 - v["p_make"]) * v["win_missed"]
+    )
+    assert v["punt_to"] == 70.0  # where the receiving team takes over

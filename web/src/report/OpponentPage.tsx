@@ -1,3 +1,4 @@
+import { Term } from "../glossary";
 import { epa, pct, rankWord, rate, shortDate } from "../data";
 import type { OpponentReport } from "../types/opponent";
 import { Section, Stat, useHoverTip } from "./parts";
@@ -221,12 +222,14 @@ export function OpponentPage({ report }: { report: OpponentReport }) {
 
       <Section title="Definitions">
         <ul className="list-disc space-y-1 pl-5 text-xs" style={{ color: "var(--ink-2)" }}>
-          <li>Regular-season designed runs and dropbacks that FTN charted. EPA is the offense's expected points added, so
+          <li>Regular-season designed runs and dropbacks that FTN charted. <Term id="epa">EPA</Term> is the offense's expected points added, so
             higher is worse for the defense; "best" and "worst" ranks are from the defense's side.</li>
-          <li>Success rate allowed: the share of plays against this defense that gained positive EPA, i.e. left the
+          <li><Term id="success">Success rate</Term> allowed: the share of plays against this defense that gained positive EPA, i.e. left the
             offense better placed to score than before the snap.</li>
-          <li>Blitz: five or more pass rushers on a dropback. Light box: six or fewer defenders in the box; heavy: eight or more.</li>
-          <li>A look is what the offense shows before the snap: QB alignment, number of backs, and motion.</li>
+          <li><Term id="blitz">Blitz</Term>: five or more pass rushers on a dropback. <Term id="box">Light box</Term>: six or
+            fewer defenders in the box; heavy: eight or more.</li>
+          <li>A <Term id="look">look</Term> is what the offense shows before the snap: QB alignment, number of backs, and motion.</li>
+          <li>Each term is explained in full, with an example, under Key terms on the Method page.</li>
         </ul>
       </Section>
 

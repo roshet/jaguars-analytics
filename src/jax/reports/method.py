@@ -13,10 +13,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
+import pandas as pd
 from pydantic import BaseModel, Field
 from sqlalchemy import Engine
 
+from jax.config import TEAM
 from jax.db.load import season_counts
+from jax.reports.decisions import _clock, _field
 
 
 class SeasonCoverage(BaseModel):
@@ -75,6 +78,40 @@ class Predictability(BaseModel):
     false_tells: FalseTells | None
 
 
+class Branch(BaseModel):
+    """One option of a worked 4th down: its odds and what each outcome leaves."""
+
+    chance: float | None = Field(
+        description="Chance it works (convert, or make the kick); None for a punt"
+    )
+    win_if_yes: float | None
+    win_if_no: float | None
+    lands: str | None = Field(
+        default=None, description='A punt: where the other team takes over, "own 10"'
+    )
+    total: float
+
+
+class WorkedCall(BaseModel):
+    """The season's costliest 4th down, with every number behind its grade."""
+
+    week: int
+    opponent: str
+    qtr: int
+    clock: str
+    margin: int
+    ydstogo: int
+    field: str
+    kick_yards: int | None
+    choice: Literal["go", "fg", "punt"]
+    best: Literal["go", "fg", "punt"]
+    cost: float
+    description: str
+    go: Branch
+    fg: Branch | None
+    punt: Branch | None
+
+
 class Decisions(BaseModel):
     plays: int
     log_loss: float
@@ -87,6 +124,7 @@ class Decisions(BaseModel):
     league_go_rate_when_go: float
     close_call: float
     handover_seconds: list[int]
+    example: WorkedCall | None = None
 
 
 class MethodReport(BaseModel):
@@ -118,6 +156,62 @@ def _read(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def worked_call(fourth: pd.DataFrame, team: str) -> WorkedCall | None:
+    """The team's costliest call this season against the model, broken into its pieces."""
+    season = int(fourth["season"].max())
+    mine = fourth[(fourth["posteam"] == team) & (fourth["season"] == season)]
+    against = mine[mine["verdict"] == "disagree"].sort_values("cost", ascending=False)
+    if against.empty:
+        return None
+    r = against.iloc[0]
+
+    def opt(x: Any) -> float | None:
+        return None if x is None or pd.isna(x) else round(float(x), 4)
+
+    yl = int(r["yardline_100"])
+    fg = None
+    if not pd.isna(r["wp_fg"]):
+        fg = Branch(
+            chance=opt(r["p_make"]),
+            win_if_yes=opt(r["win_made"]),
+            win_if_no=opt(r["win_missed"]),
+            total=float(r["wp_fg"]),
+        )
+    punt = None
+    if not pd.isna(r["wp_punt"]):
+        # punt_to is the receiving team's yardline_100: 90 means their own 10.
+        punt = Branch(
+            chance=None,
+            win_if_yes=None,
+            win_if_no=None,
+            lands=_field(int(float(r["punt_to"]) + 0.5)),
+            total=float(r["wp_punt"]),
+        )
+    choice = {"field_goal": "fg"}.get(r["choice"], r["choice"])
+    return WorkedCall(
+        week=int(r["week"]),
+        opponent=str(r["defteam"]),
+        qtr=int(r["qtr"]),
+        clock=_clock(int(r["qtr"]), float(r["game_seconds_remaining"])),
+        margin=int(r["score_differential"]),
+        ydstogo=int(r["ydstogo"]),
+        field=_field(yl),
+        kick_yards=yl + 17 if fg else None,
+        choice=choice,
+        best=r["best"],
+        cost=round(float(r["cost"]), 4),
+        description=str(r["description"] or ""),
+        go=Branch(
+            chance=opt(r["p_convert"]),
+            win_if_yes=opt(r["win_convert"]),
+            win_if_no=opt(r["win_fail"]),
+            total=float(r["wp_go"]),
+        ),
+        fg=fg,
+        punt=punt,
+    )
+
+
 def build(engine: Engine, models_dir: Path, audit_path: Path, built_at: datetime) -> MethodReport:
     v = _read(models_dir / "validation.json")
     models = {m["name"]: m for m in v["models"]}
@@ -127,9 +221,13 @@ def build(engine: Engine, models_dir: Path, audit_path: Path, built_at: datetime
     decisions = None
     if decisions_path.exists():
         dv = _read(decisions_path)
+        example = None
+        if (models_dir / "decisions.parquet").exists():
+            example = worked_call(pd.read_parquet(models_dir / "decisions.parquet"), TEAM)
         decisions = Decisions(
-            **{k: dv[k] for k in Decisions.model_fields if k != "calibration"},
+            **{k: dv[k] for k in Decisions.model_fields if k not in ("calibration", "example")},
             calibration=[CalibrationBin(**b) for b in dv["calibration"]],
+            example=example,
         )
 
     return MethodReport(

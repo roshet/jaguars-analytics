@@ -1,3 +1,4 @@
+import { Term } from "../glossary";
 import { pct, readability, shortDate } from "../data";
 import type { SelfScoutReport } from "../types/self-scout";
 import { GameChart, Heatmap, LegendTells, ReadabilityChart, TellRows } from "./charts";
@@ -35,8 +36,9 @@ export function SelfScoutPage({ report, freshness }: { report: SelfScoutReport; 
       </div>
 
       <Section title="The tells"
-               note={<>Pass rate by down and pre-snap look on neutral snaps, pulled toward the league's
-                 expectation so a small sample can't claim 100%. <strong>Tell</strong>: the Jaguars depart from
+               note={<>Pass rate by down and pre-snap <Term id="look">look</Term> on <Term id="neutral">neutral snaps</Term>,{" "}
+                 <Term id="shrinkage">pulled toward</Term> what the <Term id="league-expects">league expects</Term> so a small
+                 sample can't claim 100%. <Term id="tell-watch"><strong>Tell</strong></Term>: the Jaguars depart from
                  the league's odds by more than chance explains, even after testing all {report.buckets_tested} spots
                  with enough snaps. <strong>Watch</strong>: the league's odds fall outside the 80% range, but with
                  that many spots tested it could still be luck.</>}>
@@ -46,15 +48,15 @@ export function SelfScoutPage({ report, freshness }: { report: SelfScoutReport; 
 
       <Section title="How to read this">
         <ul className="list-disc space-y-1 pl-5 text-xs" style={{ color: "var(--ink-2)" }}>
-          <li>Each snap's league expectation comes from a model trained only on <em>other</em> seasons, using what a defense
+          <li>Each snap's league expectation comes from a model trained only on <Term id="out-of-sample"><em>other</em> seasons</Term>, using what a defense
             sees before the snap: down, distance, field position, score, clock, timeouts, QB alignment, backs, motion,
             tempo and box count.</li>
           <li>Play-action, RPOs, screens and blitzes are left out: they happen at the snap and would give the answer away.
             Personnel and formation are left out because they are not published during the season.</li>
-          <li>Test enough spots and one will look unusual by luck. Each spot's chance of straying this far at the
+          <li>Test enough spots and one will look unusual by luck (<Term id="luck-test">the luck test</Term>). Each spot's chance of straying this far at the
             league's odds is computed exactly, then corrected for the number of spots tested (Holm–Bonferroni); a Tell
             must clear 5% after that correction.</li>
-          <li>Neutral snaps exclude the last two minutes of each half and win probability outside 5–95%, where the call
+          <li><Term id="neutral">Neutral snaps</Term> exclude the last two minutes of each half and win probability outside 5–95%, where the call
             is forced rather than chosen.</li>
         </ul>
       </Section>
@@ -68,7 +70,8 @@ export function SelfScoutPage({ report, freshness }: { report: SelfScoutReport; 
           follow it there. A forced break here left page 1 half empty and spilled onto a third page. */}
       <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
         <Section title="Readability by season"
-                 note={`Rank of ${n} by how costly the model's misses are (log-loss): a miss when the model was sure counts far more than a coin flip. Higher on the chart = easier for a defense to read.`}>
+                 note={<><Term id="readability">Rank of {n}</Term> by how costly the model's misses are (<Term id="log-loss">log-loss</Term>):
+                   a miss when the model was sure counts far more than a coin flip. Higher on the chart = easier for a defense to read.</>}>
           <ReadabilityChart rows={report.readability} teams={n} />
         </Section>
         <Section title="Game by game"

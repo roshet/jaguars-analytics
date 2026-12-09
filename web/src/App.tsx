@@ -75,7 +75,8 @@ export function App() {
     const url = new URL(urlForView(window.location.href, view), window.location.href);
     if (view === "opponent" && picked) url.searchParams.set("team", picked);
     else url.searchParams.delete("team");
-    window.history.replaceState(null, "", url.pathname + url.search);
+    // Keep the #fragment: a term link (?view=method#term-…) must survive until the Method page has loaded.
+    window.history.replaceState(null, "", url.pathname + url.search + (view === "method" ? window.location.hash : ""));
     const label = VIEWS.find((v) => v.id === view)!.label;
     document.title = view === "opponent" && opponent ? `${label}: ${opponent.name}` : `${label} · Jaguars`;
   }, [view, picked, opponent]);

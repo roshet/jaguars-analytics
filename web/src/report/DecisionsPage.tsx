@@ -1,3 +1,4 @@
+import { Term } from "../glossary";
 import { ordinal, pct, shortDate } from "../data";
 import type { DecisionReport } from "../types/decisions";
 import { Section, Stat, useHoverTip } from "./parts";
@@ -130,12 +131,12 @@ export function Explainer({ report }: { report: DecisionReport }) {
   return (
     <aside className="keep mt-3 rounded px-3 py-2 text-xs" style={{ background: "var(--page)", color: "var(--ink-2)" }}>
       <strong style={{ color: "var(--ink)" }}>How to read the numbers.</strong> Before every 4th down, the model gives each
-      option a chance to win the game.{" "}
+      option a <Term id="win-probability">chance to win the game</Term>.{" "}
       {d && chosen !== null && best !== null && (
         // One decimal on both chances so the reader's own subtraction gives the points shown.
         <>In Week {d.week} vs {d.opponent}, {LABEL[d.best].toLowerCase()} gave a {pts(best)}% chance and{" "}
           {LABEL[d.choice].toLowerCase()} {pts(chosen)}%: choosing to {NAME[d.choice]} lost {pts(best - chosen)}{" "}
-          <em>points of win chance</em>.{" "}</>
+          <Term id="points-of-win-chance"><em>points of win chance</em></Term>.{" "}</>
       )}
       Add those up over a season and every 100 points is about one game, so {total(report.cost)} points is{" "}
       {games(report.cost)} next to always making the model's best call.
@@ -175,7 +176,7 @@ export function DecisionsPage({ report }: { report: DecisionReport }) {
 
       <Section title="The costliest calls"
                note={<>Each call is judged on what was known before the snap, not on how it turned out: a 60-yard kick that
-                 goes in can still have been the wrong call. Gaps under {pts(report.close_call)} point are toss-ups and aren't counted.</>}>
+                 goes in can still have been the wrong call. Gaps under {pts(report.close_call)} point are <Term id="toss-up">toss-ups</Term> and aren't counted.</>}>
         <div className="space-y-2">
           {report.biggest.slice(0, 5).map((d) => <Call key={`${d.week}-${d.qtr}-${d.clock}`} d={d} />)}
           {report.biggest.length === 0 && <p className="text-sm">Every call matched the model or was a toss-up.</p>}

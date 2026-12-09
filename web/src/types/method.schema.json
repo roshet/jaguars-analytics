@@ -47,6 +47,70 @@
       "title": "AuditCheck",
       "type": "object"
     },
+    "Branch": {
+      "description": "One option of a worked 4th down: its odds and what each outcome leaves.",
+      "properties": {
+        "chance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Chance it works (convert, or make the kick); None for a punt",
+          "title": "Chance"
+        },
+        "win_if_yes": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Win If Yes"
+        },
+        "win_if_no": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Win If No"
+        },
+        "lands": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A punt: where the other team takes over, \"own 10\"",
+          "title": "Lands"
+        },
+        "total": {
+          "title": "Total",
+          "type": "number"
+        }
+      },
+      "required": [
+        "chance",
+        "win_if_yes",
+        "win_if_no",
+        "total"
+      ],
+      "title": "Branch",
+      "type": "object"
+    },
     "CalibrationBin": {
       "properties": {
         "predicted": {
@@ -130,6 +194,17 @@
           },
           "title": "Handover Seconds",
           "type": "array"
+        },
+        "example": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkedCall"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -326,6 +401,118 @@
         "league_log_loss"
       ],
       "title": "SeasonScore",
+      "type": "object"
+    },
+    "WorkedCall": {
+      "description": "The season's costliest 4th down, with every number behind its grade.",
+      "properties": {
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        },
+        "opponent": {
+          "title": "Opponent",
+          "type": "string"
+        },
+        "qtr": {
+          "title": "Qtr",
+          "type": "integer"
+        },
+        "clock": {
+          "title": "Clock",
+          "type": "string"
+        },
+        "margin": {
+          "title": "Margin",
+          "type": "integer"
+        },
+        "ydstogo": {
+          "title": "Ydstogo",
+          "type": "integer"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "kick_yards": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Kick Yards"
+        },
+        "choice": {
+          "enum": [
+            "go",
+            "fg",
+            "punt"
+          ],
+          "title": "Choice",
+          "type": "string"
+        },
+        "best": {
+          "enum": [
+            "go",
+            "fg",
+            "punt"
+          ],
+          "title": "Best",
+          "type": "string"
+        },
+        "cost": {
+          "title": "Cost",
+          "type": "number"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "go": {
+          "$ref": "#/$defs/Branch"
+        },
+        "fg": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Branch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "punt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Branch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "week",
+        "opponent",
+        "qtr",
+        "clock",
+        "margin",
+        "ydstogo",
+        "field",
+        "kick_yards",
+        "choice",
+        "best",
+        "cost",
+        "description",
+        "go",
+        "fg",
+        "punt"
+      ],
+      "title": "WorkedCall",
       "type": "object"
     }
   },

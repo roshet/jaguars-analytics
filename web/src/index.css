@@ -227,3 +227,20 @@ table.data .r {
   background: var(--surface);
   color: var(--muted);
 }
+
+/* A term linked to its explanation on the Method page: dotted, never a colour-only cue. */
+a.term {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+a.term:hover {
+  text-decoration-style: solid;
+}
+/* An explanation the reader just jumped to. */
+.glossary-entry:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}

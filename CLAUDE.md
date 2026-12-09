@@ -65,6 +65,11 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - Narrative text that cites development findings (trees +4.8 pts on 2-pt, spline punting at 2:00, non-monotone key-number
   buckets) describes history, not current data: update it if those models change.
 - Long reading sections pass `split` to `Section` so print can flow; the two-page reports must not.
+- **Every technical term is explained**, never hidden: `web/src/glossary.tsx` holds each term (what it is, a worked
+  example, why it's used), rendered as "Key terms, explained" on the Method page. Link mentions on any page with
+  `<Term id="…">` (`?view=method#term-…`). The user's rule: the readers are analysts, but nobody should have to already
+  know a term to follow the site. New terms get a glossary entry and a link. Examples are illustrative arithmetic or
+  verified against the data (EPA values, the up-7 win rate) before use.
 
 ## Commands
 - `docker compose up -d`: Postgres on **5434** (hockey uses 5433).

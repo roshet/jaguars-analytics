@@ -384,6 +384,12 @@ def value_fourth_downs(plays: pd.DataFrame, wp: WPModel, sub: Submodels) -> pd.D
     out = plays.copy()
     out["p_convert"], out["p_make"] = p_conv, np.where(np.isnan(wp_fg), np.nan, p_make)
     out["wp_go"], out["wp_fg"], out["wp_punt"] = wp_go, wp_fg, wp_punt
+    # The pieces behind each total, so a page can walk through one call step by step.
+    has_fg = ~np.isnan(wp_fg)
+    out["win_convert"], out["win_fail"] = win_success, win_fail
+    out["win_made"] = np.where(has_fg, win_made, np.nan)
+    out["win_missed"] = np.where(has_fg, win_missed, np.nan)
+    out["punt_to"] = np.where(np.isnan(wp_punt), np.nan, start)  # receiving team's yardline_100
     return out
 
 
@@ -452,6 +458,7 @@ _SAVED = [
     "qtr", "game_seconds_remaining", "half_seconds_remaining", "score_differential",
     "down", "ydstogo", "yardline_100", "choice", "description", "p_convert", "p_make",
     "wp_go", "wp_fg", "wp_punt", "best", "edge", "cost", "verdict",
+    "win_convert", "win_fail", "win_made", "win_missed", "punt_to",
 ]  # fmt: skip
 
 
