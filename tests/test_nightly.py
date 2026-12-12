@@ -173,7 +173,10 @@ def test_deploy_refuses_feature_work(branch: str, changes: str, refused: bool) -
     assert (nightly.deploy_refusal(branch, changes) is not None) is refused
 
 
-def test_deployment_url_is_the_last_https_line() -> None:
+def test_deployment_url_is_the_last_vercel_app_address() -> None:
     out = "Vercel CLI 54.5.0\nInspect: https://vercel.com/x\nhttps://jaguars-analytics-abc.vercel.app\n"
     assert nightly.deployment_url(out) == "https://jaguars-analytics-abc.vercel.app"
     assert nightly.deployment_url("nothing") == "(no URL printed)"
+    url = "https://jaguars-analytics-9665j634o-roshets-projects.vercel.app"
+    prefixed = f"Inspect: https://vercel.com/roshets-projects/x [1s]\nProduction: {url} [2s]\n"
+    assert nightly.deployment_url(prefixed) == url

@@ -17,6 +17,7 @@ order and the stopping rules are tested without it.
 from __future__ import annotations
 
 import logging
+import re
 import subprocess
 import time
 from collections.abc import Callable
@@ -223,9 +224,13 @@ def deploy_refusal(branch: str, web_changes: str) -> str | None:
     return None
 
 
-def deployment_url(stdout: str) -> str:
-    """The URL ``vercel deploy`` printed (its last https:// line)."""
-    urls = [line.strip() for line in stdout.splitlines() if line.strip().startswith("https://")]
+def deployment_url(output: str) -> str:
+    """The deployment URL ``vercel deploy`` printed, wherever it appears on a line.
+
+    The CLI prefixes it ("Production: https://...  [2s]"), so take the last *.vercel.app
+    address in the output rather than a line that is only a URL.
+    """
+    urls = re.findall(r"https://[\w.-]+\.vercel\.app", output)
     return urls[-1] if urls else "(no URL printed)"
 
 
