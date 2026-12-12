@@ -7,6 +7,7 @@ name = "jaguars-analytics"
 version = "0.1.0"
 description = "Self-scout and opponent tendency reports for the Jacksonville Jaguars, from nflverse data"
 requires-python = ">=3.11"
+license = { text = "MIT" }
 dependencies = [
     "nflreadpy>=0.1.5",
     "polars>=1.0",
