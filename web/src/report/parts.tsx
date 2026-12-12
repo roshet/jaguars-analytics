@@ -60,6 +60,7 @@ export function useHoverTip() {
 
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/";
+export const REPO = "https://github.com/roshet/jaguars-analytics";
 
 /**
  * The credit every page ends with, worded to the data licenses: nflverse play-by-play and
@@ -75,7 +76,8 @@ export function Credit({ alsoNot }: { alsoNot?: string }) {
       <a href="https://github.com/nflverse/nflverse-data" style={link}>nflverse</a>, licensed{" "}
       <a href={CC_BY} style={link}>CC BY 4.0</a>. Charting data: FTN Data via nflverse, licensed{" "}
       <a href={CC_BY_SA} style={link}>CC BY-SA 4.0</a>. The statistics on this site are derived from these sources (counted,
-      modelled and summarised) and are shared under <a href={CC_BY_SA} style={link}>CC BY-SA 4.0</a>.
+      modelled and summarised) and are shared under <a href={CC_BY_SA} style={link}>CC BY-SA 4.0</a>. Source code:{" "}
+      <a href={REPO} style={link}>github.com/roshet/jaguars-analytics</a> (MIT).
     </footer>
   );
 }

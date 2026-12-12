@@ -3,7 +3,7 @@ import { CartesianGrid, ReferenceLine, ResponsiveContainer, Scatter, ScatterChar
 import { pct, shortDate } from "../data";
 import { GLOSSARY, Term } from "../glossary";
 import type { MethodReport } from "../types/method";
-import { Credit, Section, Stat } from "./parts";
+import { Credit, REPO, Section, Stat } from "./parts";
 
 type Bin = MethodReport["predictability"]["calibration"][number];
 type Check = MethodReport["audit"][number];
@@ -260,7 +260,8 @@ export function MethodPage({ report }: { report: MethodReport }) {
       </header>
       <p className="mb-3 text-xs" style={{ color: "var(--ink-2)" }}>
         Every technical term on this site is <Term id="accuracy">underlined like this</Term> and explained, with an example, under{" "}
-        <a href="#key-terms" className="term">Key terms</a> at the end of this page.
+        <a href="#key-terms" className="term">Key terms</a> at the end of this page. All the code behind it, with its tests,
+        is on <a href={REPO} style={{ color: "inherit", textDecoration: "underline" }}>GitHub</a>.
       </p>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

@@ -12,6 +12,7 @@ describe("Credit", () => {
     const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("https://creativecommons.org/licenses/by/4.0/");
     expect(hrefs).toContain("https://creativecommons.org/licenses/by-sa/4.0/");
+    expect(hrefs).toContain("https://github.com/roshet/jaguars-analytics");
   });
 
   it("names the opponent on its report", () => {
