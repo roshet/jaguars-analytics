@@ -73,6 +73,20 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
   know a term to follow the site. New terms get a glossary entry and a link. Examples are illustrative arithmetic or
   verified against the data (EPA values, the up-7 win rate) before use.
 
+## Nightly + deploy (M8, `src/jax/nightly.py`, `src/jax/pipeline.py`)
+- `jax nightly [--deploy]`: preflight (starts Docker Postgres) → fetch → load → audit → model → decisions → export →
+  deploy. A failed audit blocks the rebuild (exit 3); a failing step exits 1. Runs are rows in `pipeline_runs`; logs in
+  `data/logs/nightly-YYYY-MM-DD.log`. Deploy is refused off `master` or with uncommitted `web/` changes.
+- Windows task **"Jaguars Analytics nightly"** runs `scripts/nightly.ps1` daily at 7:00 AM, currently **without**
+  `-Deploy` (the site isn't public yet). Hockey's task runs at 6:00.
+- Vercel project `roshets-projects/jaguars-analytics` (Node pinned to 24.x in `web/package.json`; the project default
+  of 26.x breaks `vercel build`).
+- **Vercel gotchas (2026-12-12):** the first deploy of a new project goes to *production* even without `--prod`, and
+  gets the public `jaguars-analytics.vercel.app` alias. On this plan, login protection doesn't cover the production
+  domains. Any `--prod` deploy re-attaches them, so a deploy *is* going public.
+- **To go public (only when the user says so):** `cd web && vercel build --prod --yes && vercel deploy --prebuilt --prod --yes`,
+  then add `-Deploy` to the task's arguments so mornings redeploy.
+
 ## Commands
 - `docker compose up -d`: Postgres on **5434** (hockey uses 5433).
 - `.venv/Scripts/jax db upgrade`, `.venv/Scripts/jax info`
@@ -94,5 +108,5 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - [x] M5 opponent tendencies + weekly report
 - [x] M6 game-management audit (4th downs only)
 - [x] M7 methodology page
-- [ ] M8 nightly + Vercel deploy
+- [~] M8 nightly + Vercel deploy (nightly running; site deployed privately, not yet public)
 - [ ] M9 README for recruiters, public GitHub, 1-page PDF sample report

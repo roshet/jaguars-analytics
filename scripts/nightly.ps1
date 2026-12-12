@@ -1,6 +1,10 @@
 # The scheduled morning run (M8): Task Scheduler starts this; `jax nightly` does the work.
 # Its log is data/logs/nightly-YYYY-MM-DD.log; each run is a row in pipeline_runs.
 # Exit codes: 0 rebuilt (and deployed), 1 a step failed, 3 the data audit blocked the rebuild.
+#
+# -Deploy publishes to Vercel production, which also points the public address at it. Leave it
+# off until the site is meant to be public: the task then refreshes and rebuilds only.
+param([switch]$Deploy)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 
@@ -13,5 +17,6 @@ while ((Get-Date) -lt $deadline) {
     catch { Start-Sleep -Seconds 5 }
 }
 
-& .\.venv\Scripts\python.exe -m jax.cli nightly --deploy
+if ($Deploy) { & .\.venv\Scripts\python.exe -m jax.cli nightly --deploy }
+else { & .\.venv\Scripts\python.exe -m jax.cli nightly }
 exit $LASTEXITCODE
