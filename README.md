@@ -2,7 +2,7 @@
 
 **Weekly self-scout and opponent reports for the Jacksonville Jaguars, built the way an NFL quality-control
 staff would use them.** Live at **[jaguars-analytics.vercel.app](https://jaguars-analytics.vercel.app)**,
-rebuilt from fresh data every morning.
+rebuilt from fresh data every morning. One-page sample: **[docs/sample-report.pdf](docs/sample-report.pdf)**.
 
 Public stats sites already rank offenses by EPA. A coaching staff doesn't need another ranking. It needs to know
 **what its own offense gives away before the snap**, and **how this week's opponent tends to defend**. This

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { dataUrl, freshnessText, getJson } from "./data";
 import { DecisionsPage } from "./report/DecisionsPage";
 import { MethodPage } from "./report/MethodPage";
+import { OnePager } from "./report/OnePager";
 import { OpponentPage } from "./report/OpponentPage";
 import { SelfScoutPage } from "./report/SelfScoutPage";
 import type { DecisionReport } from "./types/decisions";
@@ -9,7 +10,7 @@ import type { DataIndex } from "./types/index";
 import type { MethodReport } from "./types/method";
 import type { OpponentReport } from "./types/opponent";
 import type { SelfScoutReport } from "./types/self-scout";
-import { type View, VIEWS, urlForView, viewFromSearch } from "./views";
+import { type View, VIEWS, urlForView, viewFromSearch, viewLabel } from "./views";
 
 /** `?team=TEN` picks the opponent; absent, the next one on the schedule (kept out of the URL). */
 const teamFromSearch = () => new URLSearchParams(window.location.search).get("team")?.toUpperCase() ?? null;
@@ -61,7 +62,7 @@ export function App() {
   }, [view, index, decisions]);
 
   useEffect(() => {
-    if (view !== "method" || !index || method) return;
+    if ((view !== "method" && view !== "one-pager") || !index || method) return;
     if (!index.pages.includes("method")) {
       setError("The methodology page hasn't been built yet (jax audit, then jax export static).");
       return;
@@ -77,7 +78,7 @@ export function App() {
     else url.searchParams.delete("team");
     // Keep the #fragment: a term link (?view=method#term-…) must survive until the Method page has loaded.
     window.history.replaceState(null, "", url.pathname + url.search + (view === "method" ? window.location.hash : ""));
-    const label = VIEWS.find((v) => v.id === view)!.label;
+    const label = viewLabel(view);
     document.title = view === "opponent" && opponent ? `${label}: ${opponent.name}` : `${label} · Jaguars`;
   }, [view, picked, opponent]);
 
@@ -118,6 +119,7 @@ export function App() {
       {view === "opponent" && opponent && opponent.team === team && <OpponentPage report={opponent} />}
       {view === "decisions" && decisions && <DecisionsPage report={decisions} />}
       {view === "method" && method && <MethodPage report={method} />}
+      {view === "one-pager" && selfScout && method && <OnePager report={selfScout} method={method} />}
     </div>
   );
 }

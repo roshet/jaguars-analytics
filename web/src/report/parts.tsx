@@ -71,8 +71,8 @@ export function Credit({ alsoNot }: { alsoNot?: string }) {
   const link = { color: "inherit", textDecoration: "underline" };
   return (
     <footer className="mt-6 border-t pt-2 text-[10px]" style={{ borderColor: "var(--hairline)", color: "var(--muted)" }}>
-      Independent student project, not affiliated with or endorsed by the Jacksonville Jaguars,{" "}
-      {alsoNot ? `the ${alsoNot}, ` : ""}or the NFL. Play-by-play and participation data:{" "}
+      Independent student project, not affiliated with or endorsed by the Jacksonville Jaguars
+      {alsoNot ? `, the ${alsoNot}, ` : " "}or the NFL. Play-by-play and participation data:{" "}
       <a href="https://github.com/nflverse/nflverse-data" style={link}>nflverse</a>, licensed{" "}
       <a href={CC_BY} style={link}>CC BY 4.0</a>. Charting data: FTN Data via nflverse, licensed{" "}
       <a href={CC_BY_SA} style={link}>CC BY-SA 4.0</a>. The statistics on this site are derived from these sources (counted,

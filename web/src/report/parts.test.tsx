@@ -6,6 +6,7 @@ describe("Credit", () => {
   it("meets both data licenses: wording, license links, share-alike for derived stats", () => {
     const { container } = render(<Credit />);
     const text = container.textContent!;
+    expect(text).toMatch(/endorsed by the Jacksonville Jaguars or the NFL\./);
     expect(text).toMatch(/nflverse, licensed CC BY 4\.0/);
     expect(text).toMatch(/FTN Data via nflverse, licensed CC BY-SA 4\.0/);
     expect(text).toMatch(/derived from these sources.*shared under CC BY-SA 4\.0/s);
