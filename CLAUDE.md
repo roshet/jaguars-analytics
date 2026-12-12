@@ -15,7 +15,9 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - 2022 participation is from a different source: formation agrees with FTN only 90% (100% from 2023) and coverage
   is charted on 84% of passes. **Do not use 2022 `offense_formation` as a feature**; show 2022 coverage with its n.
 - `plays.ftn_charted` / `plays.has_participation` mark which enrichments exist: never read a null as "no".
-- No NFL or Jaguars logos or wordmarks anywhere. Credit nflverse (CC-BY 4.0) and FTN on every page.
+- No NFL or Jaguars logos or wordmarks anywhere. Every page ends with `<Credit>` (`web/src/report/parts.tsx`), worded
+  to the licenses (checked 2026-12-12): nflverse pbp/participation **CC BY 4.0**; FTN charting **CC BY-SA 4.0**, credited
+  as "FTN Data via nflverse". Share-alike: the site's derived statistics are stated as CC BY-SA 4.0.
 
 ## Model (M3, `src/jax/analytics/`)
 - Label: `qb_dropback` (called pass) on REG pass/run snaps, no 2-pt. Features: situation + look only (pre-snap).

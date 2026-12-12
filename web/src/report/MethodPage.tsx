@@ -3,7 +3,7 @@ import { CartesianGrid, ReferenceLine, ResponsiveContainer, Scatter, ScatterChar
 import { pct, shortDate } from "../data";
 import { GLOSSARY, Term } from "../glossary";
 import type { MethodReport } from "../types/method";
-import { Section, Stat } from "./parts";
+import { Credit, Section, Stat } from "./parts";
 
 type Bin = MethodReport["predictability"]["calibration"][number];
 type Check = MethodReport["audit"][number];
@@ -508,10 +508,7 @@ export function MethodPage({ report }: { report: MethodReport }) {
         <Glossary />
       </section>
 
-      <footer className="mt-6 border-t pt-2 text-[10px]" style={{ borderColor: "var(--hairline)", color: "var(--muted)" }}>
-        Independent student project, not affiliated with or endorsed by the Jacksonville Jaguars or the NFL.
-        Data: nflverse (CC-BY 4.0) and FTN Data.
-      </footer>
+      <Credit />
     </article>
   );
 }

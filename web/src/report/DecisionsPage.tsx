@@ -1,7 +1,7 @@
 import { Term } from "../glossary";
 import { ordinal, pct, shortDate } from "../data";
 import type { DecisionReport } from "../types/decisions";
-import { Section, Stat, useHoverTip } from "./parts";
+import { Credit, Section, Stat, useHoverTip } from "./parts";
 
 type Decision = DecisionReport["all"][number];
 type Choice = Decision["choice"];
@@ -244,10 +244,7 @@ export function DecisionsPage({ report }: { report: DecisionReport }) {
         </ul>
       </Section>
 
-      <footer className="mt-6 border-t pt-2 text-[10px]" style={{ borderColor: "var(--hairline)", color: "var(--muted)" }}>
-        Independent student project, not affiliated with or endorsed by the Jacksonville Jaguars or the NFL.
-        Data: nflverse (CC-BY 4.0) and FTN Data.
-      </footer>
+      <Credit />
     </article>
   );
 }

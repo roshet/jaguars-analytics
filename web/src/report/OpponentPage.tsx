@@ -1,7 +1,7 @@
 import { Term } from "../glossary";
 import { epa, pct, rankWord, rate, shortDate } from "../data";
 import type { OpponentReport } from "../types/opponent";
-import { Section, Stat, useHoverTip } from "./parts";
+import { Credit, Section, Stat, useHoverTip } from "./parts";
 
 type Split = OpponentReport["by_down"][number];
 
@@ -233,10 +233,7 @@ export function OpponentPage({ report }: { report: OpponentReport }) {
         </ul>
       </Section>
 
-      <footer className="mt-6 border-t pt-2 text-[10px]" style={{ borderColor: "var(--hairline)", color: "var(--muted)" }}>
-        Independent student project, not affiliated with or endorsed by the Jacksonville Jaguars, the {report.name} or
-        the NFL. Data: nflverse (CC-BY 4.0) and FTN Data.
-      </footer>
+      <Credit alsoNot={report.name} />
     </article>
   );
 }

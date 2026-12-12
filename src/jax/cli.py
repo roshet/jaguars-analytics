@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-from dataclasses import asdict
 from typing import Annotated
 
 import nflreadpy as nfl
@@ -13,10 +11,9 @@ from rich.table import Table
 
 from jax import __version__
 from jax.config import FIRST_CHARTED_SEASON, TEAM, get_settings
-from jax.db.load import replace_season, season_counts
+from jax.db.load import season_counts
 from jax.db.session import make_engine
-from jax.ingest.normalize import build_games, build_plays
-from jax.ingest.sources import DATASETS, Fetched, fetch, read
+from jax.ingest.sources import DATASETS, Fetched
 
 app = typer.Typer(
     name="jax",
@@ -78,36 +75,36 @@ def ingest_fetch(
     refresh: Annotated[bool, typer.Option(help="Re-download finished seasons too.")] = False,
 ) -> None:
     """Download each dataset per season into data/cache (the current season always)."""
-    settings = get_settings()
-    cache_dir = settings.resolve(settings.cache_dir)
-    current = nfl.get_current_season()
-    table = Table("dataset", *[str(s) for s in parse_seasons(seasons or _default_seasons())])
-    for dataset in DATASETS.values():
-        cells = []
-        for season in parse_seasons(seasons or _default_seasons()):
-            outcome, rows = fetch(dataset, season, cache_dir, refresh=refresh or season == current)
-            cells.append("-" if outcome is Fetched.UNAVAILABLE else f"{rows:,} {outcome.value}")
-        table.add_row(dataset.name, *cells)
+    from jax import pipeline
+
+    wanted = parse_seasons(seasons or _default_seasons())
+    results = pipeline.fetch_seasons(get_settings(), wanted, refresh=refresh)
+    table = Table("dataset", *[str(s) for s in wanted])
+    for dataset in DATASETS:
+        cells = [
+            "-" if r.outcome is Fetched.UNAVAILABLE else f"{r.rows:,} {r.outcome.value}"
+            for r in results
+            if r.dataset == dataset
+        ]
+        table.add_row(dataset, *cells)
     console.print(table)
 
 
 @ingest_app.command("load")
 def ingest_load(seasons: SeasonsOpt = "") -> None:
     """Normalize the archived seasons and replace them in the database."""
-    settings = get_settings()
-    cache_dir = settings.resolve(settings.cache_dir)
+    from jax import pipeline
+
     engine = make_engine()
-    for season in parse_seasons(seasons or _default_seasons()):
-        schedules, pbp = read(cache_dir, "schedules", season), read(cache_dir, "pbp", season)
-        if schedules is None or pbp is None:
-            console.print(f"[red]{season}: not archived; run `jax ingest fetch` first.[/red]")
-            raise typer.Exit(code=1)
-        games = build_games(schedules)
-        plays = build_plays(
-            pbp, read(cache_dir, "ftn", season), read(cache_dir, "participation", season)
+    try:
+        loaded = pipeline.load_seasons(
+            engine, get_settings(), parse_seasons(seasons or _default_seasons())
         )
-        replace_season(engine, season, games, plays)
-        console.print(f"{season}: {games.height} games, {plays.height:,} plays")
+    except LookupError as exc:
+        console.print(f"[red]{exc}: run `jax ingest fetch` first.[/red]")
+        raise typer.Exit(code=1) from exc
+    for season, (games, plays) in loaded.items():
+        console.print(f"{season}: {games} games, {plays:,} plays")
     table = Table("season", "games", "plays", "FTN charted", "participation")
     for row in season_counts(engine):
         table.add_row(*[f"{v:,}" if i else str(v) for i, v in enumerate(row)])
@@ -117,22 +114,15 @@ def ingest_load(seasons: SeasonsOpt = "") -> None:
 @app.command()
 def audit() -> None:
     """Reconcile the loaded data (M2). Exits 1 if any error-level check fails."""
-    from jax.audit.checks import Status, run_all
+    from jax import pipeline
+    from jax.audit.checks import Status
 
-    settings = get_settings()
-    results = run_all(make_engine())
+    results = pipeline.run_audit(make_engine(), get_settings())
     colour = {Status.OK: "green", Status.WARN: "yellow", Status.FAIL: "red"}
     table = Table("check", "status", "finding")
     for r in results:
         table.add_row(r.name, f"[{colour[r.status]}]{r.status.value}[/]", r.summary)
     console.print(table)
-
-    out = settings.resolve(settings.audit_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps([{**asdict(r), "status": r.status.value} for r in results], indent=2),
-        encoding="utf-8",
-    )
     failed = [r.name for r in results if r.status is Status.FAIL]
     if failed:
         console.print(f"[red]Audit failed: {', '.join(failed)}[/red]")
@@ -150,14 +140,12 @@ def model_build(
     team: Annotated[str, typer.Option(help="Whose tells to print.")] = TEAM,
 ) -> None:
     """Fit the league model and team layer, save predictions, print validation and tells."""
-    from jax.analytics import features, predictability, store
+    from jax import pipeline
+    from jax.analytics import predictability
 
-    settings = get_settings()
-    engine = make_engine()
-    snaps = features.load_snaps(engine)
+    run = pipeline.build_model(make_engine(), get_settings())
+    snaps = run.snaps
     console.print(f"{len(snaps):,} snaps, seasons {snaps['season'].min()}-{snaps['season'].max()}")
-    run = predictability.build(snaps)
-    store.save(engine, run, settings.resolve(settings.models_dir))
 
     report = predictability.validation(run)
     table = Table("model", "log-loss", "Brier", "accuracy", title="Out-of-season validation")
@@ -217,36 +205,15 @@ def export_static_cmd(
     """Write web/public/data from the last saved model run (no refit)."""
     from datetime import UTC, datetime
 
-    from jax.analytics import store
-    from jax.export import export_static
+    from jax import pipeline
 
-    settings = get_settings()
-    engine = make_engine()
     try:
-        run = store.load(engine, settings.resolve(settings.models_dir))
+        index, notes = pipeline.export(make_engine(), get_settings(), team, datetime.now(UTC))
     except LookupError as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1) from exc
-    out = settings.resolve(settings.export_dir)
-    from jax.analytics import decisions
-
-    try:
-        graded = decisions.load_saved(settings.resolve(settings.models_dir))
-    except LookupError as exc:
-        console.print(f"[yellow]{exc}; skipping the game-management page[/yellow]")
-        graded = None
-    from jax.reports import method
-
-    now = datetime.now(UTC)
-    audit_path = settings.resolve(settings.audit_path)
-    page = None
-    if audit_path.exists():
-        page = method.build(engine, settings.resolve(settings.models_dir), audit_path, now)
-    else:
-        console.print(
-            "[yellow]no audit results: run `jax audit`; skipping the methodology page[/yellow]"
-        )
-    index = export_static(run, team, out, now, engine, graded, page)
+    for note in notes:
+        console.print(f"[yellow]{note}[/yellow]")
     nxt = index.next_opponent
     console.print(
         f"Exported {team} {index.current_season} (data through {index.data_through}): self-scout "
@@ -272,11 +239,10 @@ app.add_typer(decisions_app, name="decisions")
 @decisions_app.command("build")
 def decisions_build() -> None:
     """Fit the win-probability and supporting models, grade every 4th down, save the results."""
+    from jax import pipeline
     from jax.analytics import decisions
 
-    settings = get_settings()
-    audit = decisions.audit(decisions.load(make_engine()))
-    decisions.save(audit, settings.resolve(settings.models_dir))
+    audit = pipeline.build_decisions(make_engine(), get_settings())
     v = decisions.validation(audit)
     console.print(
         f"{v['decisions']:,} 4th downs graded {v['verdicts']}; WP log-loss {v['log_loss']} "
@@ -289,3 +255,50 @@ def decisions_build() -> None:
         f"{TEAM} {audit.in_progress}: {len(mine)} decisions, {against} against the model, "
         f"{mine['cost'].sum():.2f} wins of win probability given up"
     )
+
+
+@app.command()
+def nightly(
+    deploy: Annotated[
+        bool, typer.Option("--deploy/--no-deploy", help="Deploy to Vercel after a clean rebuild.")
+    ] = False,
+) -> None:
+    """Refresh the season, rebuild every page, and optionally deploy (M8). Logs to data/logs.
+
+    Exit codes: 0 rebuilt, 1 a step failed, 3 the audit blocked the rebuild.
+    """
+    import logging
+    from datetime import date
+
+    from jax import nightly as nightly_run
+    from jax.config import PROJECT_ROOT
+
+    logs = PROJECT_ROOT / "data" / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[
+            logging.FileHandler(logs / f"nightly-{date.today().isoformat()}.log", encoding="utf-8"),
+            logging.StreamHandler(),
+        ],
+    )
+    engine = make_engine()
+    hooks = nightly_run.Hooks(
+        db_ready=nightly_run.db_ready(engine),
+        start_db=nightly_run.start_db,
+        deploy=nightly_run.vercel_deploy,
+    )
+    try:
+        run = nightly_run.run_nightly(engine, get_settings(), hooks, deploy=deploy)
+    except RuntimeError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    colour = {"ok": "green", "blocked": "yellow", "failed": "red"}.get(run.status, "white")
+    console.print(f"[{colour}]run {run.run_id}: {run.status}[/] (stopped at {run.stage})")
+    console.print(run.detail or "")
+    raise typer.Exit(code={"ok": 0, "blocked": 3}.get(run.status, 1))
+
+
+if __name__ == "__main__":
+    app()

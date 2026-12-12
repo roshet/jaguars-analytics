@@ -2,7 +2,7 @@ import { Term } from "../glossary";
 import { pct, readability, shortDate } from "../data";
 import type { SelfScoutReport } from "../types/self-scout";
 import { GameChart, Heatmap, LegendTells, ReadabilityChart, TellRows } from "./charts";
-import { Section, Stat } from "./parts";
+import { Credit, Section, Stat } from "./parts";
 
 export function SelfScoutPage({ report, freshness }: { report: SelfScoutReport; freshness?: string }) {
   const now = report.readability.find((r) => r.season === report.season);
@@ -81,10 +81,7 @@ export function SelfScoutPage({ report, freshness }: { report: SelfScoutReport; 
       </div>
 
 
-      <footer className="mt-6 border-t pt-2 text-[10px]" style={{ borderColor: "var(--hairline)", color: "var(--muted)" }}>
-        Independent student project, not affiliated with or endorsed by the Jacksonville Jaguars or the NFL.
-        Data: nflverse (CC-BY 4.0) and FTN Data.
-      </footer>
+      <Credit />
     </article>
   );
 }
