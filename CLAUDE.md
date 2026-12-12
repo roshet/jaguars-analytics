@@ -88,6 +88,15 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
   nightly run). The Vercel CLI prints the deployment URL to **stderr** and uses symbols cp1252 can't decode: every
   subprocess in `nightly.py` reads UTF-8.
 
+## Portfolio pieces (M9)
+- `README.md` is written for recruiters; its numbers come from `data/models/*.json`, and weekly figures are dated. Update
+  them when the models change.
+- Public repo **roshet/jaguars-analytics** (MIT; commits authored as RohanShety1). History was scanned for secrets before
+  the first push. Push only what's committed on `master`.
+- `docs/sample-report.pdf` is the hidden `?view=one-pager` page printed with headless Chrome. It must stay **one** page:
+  `chrome --headless=new --print-to-pdf=docs/sample-report.pdf "http://localhost:5174/?view=one-pager"`. Regenerate
+  it before sending applications, so it carries current numbers.
+
 ## Commands
 - `docker compose up -d`: Postgres on **5434** (hockey uses 5433).
 - `.venv/Scripts/jax db upgrade`, `.venv/Scripts/jax info`
@@ -110,4 +119,4 @@ Jacksonville Jaguars, built from nflverse data. Same architecture as the Bearcat
 - [x] M6 game-management audit (4th downs only)
 - [x] M7 methodology page
 - [x] M8 nightly + Vercel deploy: **public at https://jaguars-analytics.vercel.app** since 2026-12-12
-- [ ] M9 README for recruiters, public GitHub, 1-page PDF sample report
+- [x] M9 README for recruiters, public GitHub (https://github.com/roshet/jaguars-analytics, MIT), 1-page PDF sample report
