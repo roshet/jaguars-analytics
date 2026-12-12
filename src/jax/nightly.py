@@ -196,8 +196,18 @@ def db_ready(engine: Engine) -> Callable[[], bool]:
 
 def start_db() -> None:
     subprocess.run(
-        ["docker", "compose", "up", "-d"], cwd=REPO, check=True, capture_output=True, text=True
+        ["docker", "compose", "up", "-d"],
+        cwd=REPO,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
+
+
+# Every subprocess below reads its output as UTF-8: the Vercel CLI prints symbols (●, ▲) that
+# Windows' default code page can't decode, which crashed the reader and lost the output.
 
 
 def deploy_refusal(branch: str, web_changes: str) -> str | None:
@@ -224,7 +234,13 @@ def vercel_deploy() -> str:
 
     def git(*args: str) -> str:
         return subprocess.run(
-            ["git", *args], cwd=REPO, check=True, capture_output=True, text=True
+            ["git", *args],
+            cwd=REPO,
+            check=True,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
         ).stdout
 
     refusal = deploy_refusal(
@@ -242,6 +258,8 @@ def vercel_deploy() -> str:
     )
     out = subprocess.run(
         ["vercel", "deploy", "--prebuilt", "--prod", "--yes"],
-        cwd=WEB, check=True, capture_output=True, text=True, shell=True,
+        cwd=WEB, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        shell=True,
     )  # fmt: skip
-    return f"deployed {deployment_url(out.stdout)}"
+    # The Vercel CLI prints the deployment URL to stderr, its progress to stdout: read both.
+    return f"deployed {deployment_url(out.stdout + chr(10) + out.stderr)}"
